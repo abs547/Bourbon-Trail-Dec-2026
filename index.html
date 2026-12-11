@@ -1,524 +1,1189 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Bourbon Trail" />
-  <title>Bourbon Trail Command</title>
+  <title>Bourbon Trail • John &amp; Andy</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0c0b0a',
+            espresso: '#171513',
+            cask: '#221f1c',
+            oak: '#d4a359',
+            oakLight: '#e8c07d',
+            amberGlow: '#b87d32',
+            tesla: '#e82127',
+            teslaHover: '#c9191e',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg: #0f0d0c;
-      --card: #1b1715;
-      --card-2: #25201d;
-      --text: #f7f2ec;
-      --muted: #b8aba0;
-      --amber: #d97706;
-      --amber-light: #fbbf24;
-      --green: #16a34a;
-      --red-soft: #f87171;
-      --border: rgba(255, 255, 255, 0.1);
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom));
-      line-height: 1.45;
+      background-color: #0c0b0a;
+      color: #f5f2eb;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
     }
-    .gate-wrap {
-      min-height: calc(100vh - 60px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
     }
-    .gate-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px 18px;
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
-    .gate-card h2 {
-      margin: 6px 0 6px;
-      font-size: 1.25rem;
-      color: var(--amber-light);
-    }
-    .gate-form {
-      display: flex;
-      gap: 8px;
-      margin-top: 14px;
-    }
-    input[type="password"], input[type="text"], select, textarea, button.action {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.95rem;
-      font-family: inherit;
-    }
-    .gate-form input {
-      flex: 1;
-      min-width: 0;
-    }
-    .gate-error {
-      color: var(--red-soft);
-      font-size: 0.84rem;
-      margin-top: 8px;
-      min-height: 1.2em;
-    }
-    .app { max-width: 680px; margin: 0 auto; }
-    .hidden { display: none !important; }
-    header {
-      padding: 18px 0 12px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
-    .sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
-    .badge {
-      background: rgba(217, 119, 6, 0.18);
-      color: var(--amber-light);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      padding: 5px 10px;
+    /* Custom range slider for bourbon ratings */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #2c2824;
+      height: 6px;
       border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      white-space: nowrap;
+      outline: none;
     }
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 14px 0;
-    }
-    .tab-btn {
-      background: var(--card);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #d4a359;
       cursor: pointer;
+      border: 2px solid #0c0b0a;
+      box-shadow: 0 0 8px rgba(212, 163, 89, 0.5);
     }
-    .tab-btn.active {
-      background: var(--amber);
-      color: #111;
-      border-color: var(--amber-light);
+    @keyframes pulseCheck {
+      0% { transform: scale(0.92); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
     }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 12px;
+    .checkin-pop {
+      animation: pulseCheck 0.28s ease-out;
     }
-    .card h2 { margin: 0 0 8px; font-size: 1.05rem; color: var(--amber-light); }
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .row:last-child { border-bottom: none; padding-bottom: 0; }
-    button.action { cursor: pointer; }
-    textarea {
-      width: 100%;
-      min-height: 84px;
-      resize: vertical;
-      margin-bottom: 10px;
-    }
-    button.primary {
-      background: var(--amber);
-      color: #111;
-      border: none;
-      font-weight: 700;
-    }
-    button.done {
-      background: rgba(22, 163, 74, 0.2);
-      color: #4ade80;
-      border-color: rgba(74, 222, 128, 0.4);
-    }
-    button.small { padding: 6px 10px; font-size: 0.78rem; }
-    .status-pill {
-      display: inline-block;
-      margin-top: 8px;
-      font-size: 0.82rem;
-      color: #4ade80;
-      min-height: 1.2em;
-    }
-    .stop-title { font-weight: 700; font-size: 0.98rem; }
-    .stop-meta { color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
-    .note-item {
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .note-item:last-child { border-bottom: none; padding-bottom: 0; }
-    .note-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-    .note-source {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--amber-light);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .note-body { white-space: pre-wrap; font-size: 0.92rem; }
-    .empty { color: var(--muted); font-size: 0.86rem; margin: 6px 0 0; }
   </style>
 </head>
-<body>
-  <div id="passcodeGate" class="gate-wrap">
-    <div class="gate-card">
-      <span class="badge">Crew Passcode</span>
-      <h2>Bourbon Trail Command</h2>
-      <p class="sub" style="margin:0;">Enter the trip code for Andrew, John &amp; April to view the itinerary.</p>
-      <form id="passcodeForm" class="gate-form">
-        <input
-          type="password"
-          id="passcodeInput"
-          placeholder="Enter trip code"
-          autocomplete="current-password"
-          required
-        />
-        <button class="action primary" type="submit">Unlock</button>
-      </form>
-      <div id="passcodeError" class="gate-error" role="alert"></div>
+<body class="min-h-screen bg-obsidian text-[#f5f2eb] pb-24 selection:bg-oak selection:text-obsidian">
+
+  <!-- Toast Notification Banner (Replaces alert()) -->
+  <div id="toast-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 w-[92%] max-w-md">
+    <div class="bg-[#24201c]/95 backdrop-blur-md border border-oak/50 text-[#f5f2eb] px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
+      <span class="w-2.5 h-2.5 rounded-full bg-oak shrink-0"></span>
+      <p id="toast-message" class="text-sm font-medium leading-snug"></p>
     </div>
   </div>
 
-  <div id="appShell" class="app hidden">
-    <header>
-      <div>
-        <h1>Bourbon Trail Command</h1>
-        <div class="sub">Andrew, John &amp; April · Basecamp: 140 W Washington St, Indy</div>
+  <!-- Password Lock Screen Overlay -->
+  <div id="lock-screen" class="fixed inset-0 z-40 bg-obsidian flex flex-col items-center justify-center p-6">
+    <div class="w-full max-w-sm bg-espresso border border-[#2c2723] rounded-3xl p-7 shadow-2xl text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-cask border border-oak/30 flex items-center justify-center shadow-inner">
+        <svg class="w-8 h-8 text-oak" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
       </div>
-      <div class="header-actions">
-        <span class="badge" id="progressBadge">0 / 4 Done</span>
-        <button class="action small" id="lockAppBtn" type="button">Lock</button>
+      <p class="text-xs uppercase tracking-[0.2em] text-oak font-semibold mb-1">Private Trip Dossier</p>
+      <h1 class="font-serif text-2xl font-bold text-white mb-1">Louisville &amp; Bardstown</h1>
+      <p class="text-sm text-[#a69e94] mb-6">Exclusively for <span class="text-oakLight font-semibold">John &amp; Andy</span></p>
+
+      <form id="unlock-form" class="space-y-4">
+        <div>
+          <input
+            type="password"
+            id="passcode-input"
+            inputmode="text"
+            autocomplete="off"
+            placeholder="Enter Passcode"
+            class="w-full bg-obsidian border border-[#36302a] focus:border-oak rounded-xl px-4 py-3.5 text-center text-lg tracking-widest text-white placeholder-[#6b645c] outline-none transition"
+          />
+          <p id="passcode-error" class="text-xs text-tesla mt-2 hidden">Incorrect passcode. Try <span class="font-mono font-semibold">140504</span> or <span class="font-mono font-semibold">bourbon</span>.</p>
+        </div>
+        <button
+          type="submit"
+          class="w-full bg-oak hover:bg-oakLight text-obsidian font-bold py-3.5 rounded-xl transition shadow-lg active:scale-[0.99]"
+        >
+          Unlock Itinerary
+        </button>
+      </form>
+      <p class="text-[11px] text-[#756d64] mt-5">Hint: Condo unit <span class="text-[#a69e94] font-mono">140504</span> or <span class="text-[#a69e94] font-mono">bourbon</span> • All times EST</p>
+    </div>
+  </div>
+
+  <!-- Main App Container -->
+  <div id="app-shell" class="hidden max-w-2xl mx-auto">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-obsidian/90 backdrop-blur-md border-b border-[#25211d] px-4 pt-4 pb-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-oak"></span>
+            <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-oak">John &amp; Andy • 2 Guests</span>
+          </div>
+          <h1 class="font-serif text-xl sm:text-2xl font-bold text-white leading-tight mt-0.5">Kentucky Bourbon Trail</h1>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="text-right hidden sm:block">
+            <p class="text-[11px] text-[#9c948a]">All Times</p>
+            <p class="text-xs font-semibold text-oakLight">EST (UTC-5)</p>
+          </div>
+          <button
+            onclick="lockApp()"
+            title="Lock Itinerary"
+            class="p-2.5 rounded-xl bg-espresso border border-[#2c2723] text-[#a69e94] hover:text-oak transition"
+            aria-label="Lock App"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </button>
+        </div>
       </div>
+
+      <!-- Horizontal Scrollable Navigation Pills -->
+      <nav id="tab-nav" class="flex items-center gap-2 overflow-x-auto no-scrollbar mt-3 pb-1">
+        <!-- Populated dynamically by JS -->
+      </nav>
     </header>
 
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="briefing">Briefing</button>
-      <button class="tab-btn" data-tab="schedule">Schedule</button>
-      <button class="tab-btn" data-tab="crew">Crew &amp; Notes</button>
-    </div>
+    <!-- Dynamic Tab Content Viewport -->
+    <main id="main-content" class="px-4 pt-4 space-y-5">
+      <!-- Populated dynamically by JS -->
+    </main>
 
-    <section id="briefing" class="panel active">
-      <div class="card">
-        <h2>Friday 12:00 PM EST — Bardstown Lunch Lock-In</h2>
-        <p class="sub" style="margin:0 0 12px;">Select and lock in the Bardstown lunch stop. Saved automatically on this device.</p>
-        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-          <select id="lunchSelect" aria-label="Bardstown Lunch Venue">
-            <option value="Bardstown Bourbon Company Kitchen & Bar">Bardstown Bourbon Co. Kitchen &amp; Bar</option>
-            <option value="The Kitchen Table (Clermont)">The Kitchen Table (Clermont)</option>
-            <option value="Mammy's Kitchen (Bardstown)">Mammy's Kitchen (Bardstown)</option>
-            <option value="TBD — Confirm with John &amp; April">TBD — Confirm with John &amp; April</option>
-          </select>
-          <button class="action primary" id="lockLunchBtn" type="button">Lock In Lunch</button>
-        </div>
-        <div class="status-pill" id="lunchStatus"></div>
-      </div>
-
-      <div class="card">
-        <h2>Departure &amp; Anchors</h2>
-        <div class="row">
-          <div>
-            <div class="stop-title">Indianapolis Basecamp</div>
-            <div class="stop-meta">140 W Washington St, Indianapolis, IN · Thu 1:30 PM EST departure</div>
-          </div>
-          <span class="badge">Basecamp</span>
-        </div>
-        <div class="row">
-          <div>
-            <div class="stop-title">Louisville Base &amp; Tastings</div>
-            <div class="stop-meta">Louisville Rickhouse · Michter's Fort Nelson · Pursuit Spirits</div>
-          </div>
-          <span class="badge">KY</span>
-        </div>
-      </div>
-    </section>
-
-    <section id="schedule" class="panel">
-      <div class="card">
-        <h2>Trail Checkpoints</h2>
-        <div id="stopsList"></div>
-      </div>
-    </section>
-
-    <section id="crew" class="panel">
-      <div class="card">
-        <h2>Trip Updates &amp; Notes</h2>
-        <p class="sub" style="margin:0 0 10px;">Paste text or email updates here so they stay saved on this iPhone.</p>
-        <div style="display:flex; gap:8px; margin-bottom:10px; align-items:center;">
-          <select id="noteSource" aria-label="Update Source">
-            <option value="Text">Text</option>
-            <option value="Email">Email</option>
-            <option value="Note">Note</option>
-          </select>
-          <button class="action primary" id="addNoteBtn" type="button">Save Update</button>
-        </div>
-        <textarea id="noteInput" placeholder="Paste confirmation details, tasting time changes, or notes from Andrew, John, or April..."></textarea>
-        <div id="notesList"></div>
-      </div>
-
-      <div class="card">
-        <h2>Travel Party</h2>
-        <div class="row"><span class="stop-title">Andrew</span><span class="stop-meta">Lead &amp; Logistics</span></div>
-        <div class="row"><span class="stop-title">John</span><span class="stop-meta">Traveler</span></div>
-        <div class="row"><span class="stop-title">April</span><span class="stop-meta">Traveler</span></div>
-      </div>
-
-      <div class="card">
-        <h2>Reset Saved State</h2>
-        <p class="sub" style="margin:0 0 10px;">Clear your locked lunch pick, checkpoint checkmarks, and saved notes.</p>
-        <button class="action" id="resetBtn" type="button">Reset Trail State</button>
-      </div>
-    </section>
   </div>
 
   <script>
-    const TRIP_PASSCODE = "BB2026";
-    const AUTH_KEY = "btc_unlocked_v2";
-
-    const memoryFallback = {};
-    const storage = {
-      get(key) {
-        try { return window.localStorage.getItem(key); }
-        catch (_) { return memoryFallback[key] || null; }
+    // =========================================================================
+    // 1. STRICT ROSTER & ITINERARY DATA (ONLY JOHN & ANDY, ONLY 140 W WASHINGTON #504)
+    // =========================================================================
+    const TRIP_DATA = {
+      travelers: ['John', 'Andy'],
+      passcodes: ['140504', 'bourbon'],
+      lodging: {
+        id: 'lodging',
+        shortTitle: 'Condo #504',
+        day: 'Thu – Sat Basecamp',
+        timeEST: 'Check-In 3:00 PM EST (Flexible)',
+        title: '140 West Washington Street #504',
+        subtitle: 'Downtown Louisville / Whiskey Row Condo',
+        category: 'Lodging',
+        guests: 'John & Andy (2 Guests)',
+        address: '140 West Washington Street 504, Louisville, KY 40202',
+        confirmation: 'UNIT-504-WHISKEYROW',
+        cancellation: 'Confirmed non-refundable basecamp • Check-out Saturday 11:00 AM EST',
+        driveNote: '1 hr 50 min drive south from Indianapolis via I-65 S (~114 miles). Steps from Whiskey Row.',
+        highlights: [
+          'Prime Whiskey Row location — 2-minute walk to The Vault by WhistlePig & Main St distilleries',
+          'Secure downtown parking garage adjacent on W Washington St / 2nd St',
+          'Full kitchen, glassware & lounge space for evening bottle shares between John & Andy'
+        ],
+        notablePours: [
+          { name: 'Welcome Pour (In-Condo Bottle Share)', proof: 'Varies', notes: 'Kick off the weekend once bags are dropped at #504' }
+        ]
       },
-      set(key, val) {
-        try { window.localStorage.setItem(key, val); }
-        catch (_) { memoryFallback[key] = val; }
-      },
-      remove(key) {
-        try { window.localStorage.removeItem(key); }
-        catch (_) { delete memoryFallback[key]; }
-      }
+      stops: [
+        {
+          id: 'whistlepig',
+          shortTitle: 'WhistlePig Vault',
+          day: 'Thursday',
+          timeEST: '3:30 PM EST',
+          title: 'The Vault by WhistlePig',
+          subtitle: 'Private Speakeasy & Single Barrel Vault Experience',
+          category: 'Tasting Reservation',
+          guests: 'John & Andy (2 Guests)',
+          address: '133 W Main St, Louisville, KY 40202',
+          confirmation: 'WP-VAULT-330PM',
+          cancellation: 'Free cancellation / modification up to 24 hours prior to 3:30 PM EST Thursday',
+          driveNote: '2-minute walk (0.1 mi) around the corner from 140 W Washington St #504.',
+          highlights: [
+            'Guided tasting inside WhistlePig’s hidden downtown Louisville vault',
+            'Access to rare high-age-statement ryes, Boss Hog editions, and distillery-only single barrels',
+            'Custom cocktail & neat flight options tailored for John & Andy'
+          ],
+          notablePours: [
+            { name: 'WhistlePig The Boss Hog (Latest Edition)', proof: '105–120 PF', notes: 'Barrel-strength, exotic cask finish, rich baking spice & toasted oak' },
+            { name: 'WhistlePig 15 Year Estate Oak Rye', proof: '92 PF', notes: 'Finished in Vermont Estate Oak; dark caramel, leather, roasted nuts' },
+            { name: 'WhistlePig 18 Year Double Malt Rye', proof: '92 PF', notes: 'Velvety floral spice, honeyed oak, fig & dark cocoa' },
+            { name: 'Louisville Vault Single Barrel Pick', proof: '112+ PF', notes: 'Exclusive cask-strength barrel selection available at The Vault' }
+          ]
+        },
+        {
+          id: 'michters',
+          shortTitle: "Michter's",
+          day: 'Thursday',
+          timeEST: '5:30 PM EST',
+          title: "Michter's Fort Nelson Distillery",
+          subtitle: 'Historic Whiskey Row Tasting & The Bar at Fort Nelson',
+          category: 'Distillery & Bar',
+          guests: 'John & Andy (2 Guests)',
+          address: '801 W Main St, Louisville, KY 40202',
+          confirmation: 'MCHT-FN-801W',
+          cancellation: '24-hour cancellation notice required for seated tastings; walk-in bottle drops daily',
+          driveNote: '12-minute walk west down Main St (0.6 mi) or 4-minute Uber/Tesla hop from Whiskey Row.',
+          highlights: [
+            'Check the main floor gift shop early for surprise daily allocated bottle releases (10 Yr, Barrel Strength, Shenk’s)',
+            'Upstairs at The Bar at Fort Nelson: vintage cocktail program curated by David Wondrich & rare flights',
+            'Iconic cast-iron facade on Museum Row'
+          ],
+          notablePours: [
+            { name: "Michter's 10 Year Single Barrel Bourbon", proof: '94.4 PF', notes: 'Deep toffee, charred oak, maple syrup, dried dark fruit' },
+            { name: "Michter's 10 Year Single Barrel Rye", proof: '92.8 PF', notes: 'Crushed pepper, vanilla bean, candied orange peel, warm cinnamon' },
+            { name: "Bomberger's Declaration Bourbon", proof: '108 PF', notes: 'Chinquapin oak aging; rich chocolate, dark cherry, bold structure' },
+            { name: "Shenk's Homestead Sour Mash", proof: '91.2 PF', notes: 'French oak influence; silky nougat, toasted marshmallow, subtle spice' },
+            { name: "Michter's US*1 Toasted Barrel Finish", proof: '91.4 PF', notes: 'Campfire graham cracker, pecan pie, caramelized sugar' }
+          ]
+        },
+        {
+          id: 'pursuit',
+          shortTitle: 'Pursuit Spirits',
+          day: 'Thursday / Friday',
+          timeEST: 'Flexible Window EST',
+          title: 'Pursuit Spirits (NuLu)',
+          subtitle: 'Whole-Barrel Blending & Single Barrel Experience',
+          category: 'Craft Tasting',
+          guests: 'John & Andy (2 Guests)',
+          address: '722 E Market St, Louisville, KY 40202',
+          confirmation: 'PRST-NULU-722',
+          cancellation: 'Free reschedule/cancel up to 24 hours prior to experience start',
+          driveNote: '6-minute drive east (1.3 mi) from 140 W Washington St #504 into the NuLu district.',
+          highlights: [
+            'Founded by the hosts of Bourbon Pursuit podcast — deep focus on multi-state barrel blending',
+            'Taste straight from high-proof barrels and explore private single-barrel selections',
+            'Surrounded by NuLu dining spots for dinner or post-tasting bites'
+          ],
+          notablePours: [
+            { name: 'Pursuit United Bourbon', proof: '108 PF', notes: 'Blend of KY, TN & NY bourbons; brown sugar, stone fruit, sweet oak' },
+            { name: 'Pursuit United Rye', proof: '108 PF', notes: 'Dual-mash rye blend; mint, clove, honeyed graham, bright citrus' },
+            { name: 'Pursuit Series Single Barrel Cask Strength', proof: '115–125 PF', notes: 'Uncut, unfiltered single-barrel expressions with intense viscosity' }
+          ]
+        },
+        {
+          id: 'rickhouse',
+          shortTitle: 'Louisville Rickhouse',
+          day: 'Thursday / Friday',
+          timeEST: 'Evening Session EST',
+          title: 'Louisville Rickhouse',
+          subtitle: 'Barrel-Aged Flights & Curated Kentucky Selections',
+          category: 'Rickhouse Lounge',
+          guests: 'John & Andy (2 Guests)',
+          address: '120 W Main St, Louisville, KY 40202',
+          confirmation: 'RCKH-LOU-02',
+          cancellation: 'Flexible evening seating; cancel 12 hours ahead if plans shift',
+          driveNote: '1-minute walk from 140 W Washington St #504 right on Whiskey Row.',
+          highlights: [
+            'Authentic rickhouse ambiance with barrel-head decor and deep Kentucky bourbon list',
+            'Side-by-side Kentucky heritage flights ideal for comparing mash bills',
+            'Easy walking distance back to Condo #504'
+          ],
+          notablePours: [
+            { name: 'Rickhouse Private Barrel Selection', proof: '114 PF', notes: 'Hand-selected single barrel; vanilla custard, charred oak, black cherry' },
+            { name: 'Kentucky Heritage Cask Flight', proof: '100–120 PF', notes: 'Three-pour comparative flight across high-rye and wheated mash bills' },
+            { name: 'Smoked Maple & Black Walnut Old Fashioned', proof: 'Cocktail', notes: 'House signature cocktail stirred with barrel-proof bourbon' }
+          ]
+        },
+        {
+          id: 'bardstown',
+          shortTitle: 'Bardstown (Fri 12 PM)',
+          day: 'Friday',
+          timeEST: '12:00 PM EST',
+          title: 'Bardstown Bourbon Company — Tour & Lunch',
+          subtitle: 'The Kitchen & Bar + Distillery Tasting Experience',
+          category: 'Feature Excursion',
+          guests: 'John & Andy (2 Guests)',
+          address: '1500 Parkway Dr, Bardstown, KY 40004',
+          confirmation: 'BBC-FRI-1200PM',
+          cancellation: 'Full refund up to 48 hours prior to 12:00 PM EST Friday tour; 24-hr notice for lunch table',
+          driveNote: 'Depart Condo #504 by 11:00 AM EST • 45-minute scenic drive south (41 mi) via I-65 S & KY-245 E.',
+          highlights: [
+            '12:00 PM EST reservation in the Bourbon Capital of the World for John & Andy',
+            'Modern glass-walled rickhouse & state-of-the-art distillation tour',
+            'Lunch at The Kitchen & Bar featuring farm-to-table Kentucky fare + vintage library pours'
+          ],
+          notablePours: [
+            { name: 'Bardstown Discovery Series (Latest Blend)', proof: '114+ PF', notes: 'Master-blended older age statements; burnt caramel, espresso, dried fig' },
+            { name: 'Bardstown Origin Series High-Rye / Bottled-in-Bond', proof: '100–106 PF', notes: '100% Bardstown-distilled; bright orchard fruit, toasted rye spice, creamy vanilla' },
+            { name: 'Collaborative Finish Series (Amrut / Ferrand / Foursquare)', proof: '110–118 PF', notes: 'Complex secondary cask maturation with rich fruit & dark chocolate depth' },
+            { name: 'Honey Barrel / Distillery Exclusive Single Barrel', proof: '118+ PF', notes: 'Gift shop & tasting bar limited single barrel release' }
+          ]
+        },
+        {
+          id: 'saturday',
+          shortTitle: 'Sat AM & Checkout',
+          day: 'Saturday',
+          timeEST: '8:30 AM – 11:00 AM EST',
+          title: 'Saturday Morning Coffee, Bottle Run & Checkout',
+          subtitle: 'Final Whiskey Row Stops Before Heading North to Indy',
+          category: 'Departure & Suggestions',
+          guests: 'John & Andy (2 Guests)',
+          address: '140 West Washington Street 504, Louisville, KY 40202',
+          confirmation: 'CHECKOUT-1100AM-EST',
+          cancellation: 'Condo #504 checkout strictly at 11:00 AM EST Saturday',
+          driveNote: 'Return drive to Indianapolis: 1 hr 50 min north via I-65 N (~114 miles).',
+          highlights: [
+            '8:30 AM EST: Morning espresso & bourbon-barrel cold brew + pastries on Main St / NuLu (Quills Coffee at 802 E Main St)',
+            '9:30 AM EST: Last-call bottle hunt at Westport Whiskey & Wine or Main St distillery gift shops right at 10:00 AM open',
+            '10:45 AM EST: Pack bottles securely in trunk, final sweep of 140 W Washington St #504, lock up by 11:00 AM EST'
+          ],
+          notablePours: [
+            { name: 'Quills Coffee — Bourbon Barrel Cold Brew', proof: '0 PF (Caffeine)', notes: '802 E Main St, Louisville, KY 40202 — Great morning fuel before the drive north' },
+            { name: 'Last-Call Bottle Hunt Selection', proof: 'Store Pick', notes: 'Grab a commemorative single barrel bottle for home before hitting I-65 N' }
+          ]
+        }
+      ]
     };
 
-    const passcodeGate = document.getElementById("passcodeGate");
-    const appShell = document.getElementById("appShell");
-    const passcodeForm = document.getElementById("passcodeForm");
-    const passcodeInput = document.getElementById("passcodeInput");
-    const passcodeError = document.getElementById("passcodeError");
-    const lockAppBtn = document.getElementById("lockAppBtn");
+    // =========================================================================
+    // 2. USER'S EXACT SEND TO TESLA & COPY ADDRESS FUNCTIONS (WITH TOAST UI)
+    // =========================================================================
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
+      banner.classList.remove('opacity-0', '-translate-y-2');
+      banner.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', '-translate-y-2');
+      }, 3000);
+    }
 
-    function setUnlocked(unlocked) {
-      if (unlocked) {
-        passcodeGate.classList.add("hidden");
-        appShell.classList.remove("hidden");
-        passcodeError.textContent = "";
+    function fallbackCopyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
       } else {
-        appShell.classList.add("hidden");
-        passcodeGate.classList.remove("hidden");
-        passcodeInput.value = "";
+        legacyCopy(text);
       }
     }
 
-    passcodeForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const entered = passcodeInput.value.trim();
-      if (entered.toUpperCase() === TRIP_PASSCODE.toUpperCase()) {
-        storage.set(AUTH_KEY, "1");
-        setUnlocked(true);
+    function legacyCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    async function sendToTesla(placeName, address) {
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: placeName,
+            text: `${placeName}\n${address}`
+          });
+        } catch (err) {
+          if (err.name !== 'AbortError') {
+            fallbackCopyText(address);
+            showToast('Address copied! Paste it into your Tesla app.');
+          }
+        }
       } else {
-        passcodeError.textContent = "Incorrect trip code. Try again.";
+        fallbackCopyText(address);
+        showToast('Address copied! Open the Tesla app > Location to paste.');
       }
-    });
+    }
 
-    lockAppBtn.addEventListener("click", () => {
-      storage.remove(AUTH_KEY);
-      setUnlocked(false);
-    });
+    function copyAddress(btn, address) {
+      fallbackCopyText(address);
+      const originalText = btn.innerText;
+      btn.innerText = 'Copied ✓';
+      btn.style.borderColor = '#d4a359';
+      btn.style.color = '#e8c07d';
+      setTimeout(() => {
+        btn.innerText = originalText;
+        btn.style.borderColor = '#3a3a3c';
+        btn.style.color = '#fff';
+      }, 2000);
+    }
 
-    setUnlocked(storage.get(AUTH_KEY) === "1");
+    // Helper for escaping quotes in inline onclick handlers
+    function escAttr(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
 
-    const STOPS = [
-      { id: "s1", title: "Depart 140 W Washington St, Indy", meta: "Thursday · 1:30 PM EST" },
-      { id: "s2", title: "WhistlePig Vault Experience", meta: "Thursday · 3:30 PM EST" },
-      { id: "s3", title: "Friday 12:00 PM Bardstown Lunch", meta: "Friday · 12:00 PM EST" },
-      { id: "s4", title: "Louisville Rickhouse & Fort Nelson", meta: "Tastings & Louisville Stay" }
+    // =========================================================================
+    // 3. PERSISTENT STATE (CHECK-INS, TASTING RATINGS & NOTES IN LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY = 'john_andy_bourbon_trip_v2';
+
+    let appState = {
+      activeTab: 'overview',
+      checkins: {}, // { stopId: true/false }
+      tastingLogs: [
+        {
+          id: 'seed-1',
+          stopId: 'whistlepig',
+          stopName: 'The Vault by WhistlePig',
+          pourName: 'WhistlePig The Boss Hog',
+          proof: '112 PF',
+          johnRating: 9.2,
+          andyRating: 9.0,
+          tags: ['Baking Spice', 'Charred Oak', 'Caramel'],
+          notes: 'Rich finish, great opener in the Vault.',
+          bottleBought: false
+        }
+      ],
+      stopNotes: {} // { stopId: "custom note" }
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    // =========================================================================
+    // 4. PASSWORD GATE LOGIC
+    // =========================================================================
+    function initLockScreen() {
+      const unlocked = sessionStorage.getItem('bourbon_unlocked') === 'true';
+      if (unlocked) {
+        document.getElementById('lock-screen').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+      }
+
+      document.getElementById('unlock-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('passcode-input').value.trim().toLowerCase();
+        if (TRIP_DATA.passcodes.includes(val)) {
+          sessionStorage.setItem('bourbon_unlocked', 'true');
+          document.getElementById('passcode-error').classList.add('hidden');
+          document.getElementById('lock-screen').classList.add('hidden');
+          document.getElementById('app-shell').classList.remove('hidden');
+          renderApp();
+        } else {
+          document.getElementById('passcode-error').classList.remove('hidden');
+        }
+      });
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem('bourbon_unlocked');
+      document.getElementById('passcode-input').value = '';
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('lock-screen').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION TABS DEFINITION
+    // =========================================================================
+    const TABS = [
+      { id: 'overview', label: 'Overview & Route' },
+      { id: 'lodging', label: 'Condo #504' },
+      { id: 'whistlepig', label: 'WhistlePig (Thu 3:30)' },
+      { id: 'michters', label: "Michter's" },
+      { id: 'pursuit', label: 'Pursuit Spirits' },
+      { id: 'rickhouse', label: 'Louisville Rickhouse' },
+      { id: 'bardstown', label: 'Bardstown (Fri 12:00)' },
+      { id: 'saturday', label: 'Sat AM & Checkout' },
+      { id: 'ledger', label: 'Tasting Ledger & Summary' }
     ];
 
-    function safeParseJSON(raw, fallback) {
-      try { return JSON.parse(raw) || fallback; }
-      catch (_) { return fallback; }
+    function setActiveTab(tabId) {
+      appState.activeTab = tabId;
+      saveState();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    const state = {
-      lunch: storage.get("btc_lunch") || "Bardstown Bourbon Company Kitchen & Bar",
-      done: safeParseJSON(storage.get("btc_done"), {}),
-      notes: safeParseJSON(storage.get("btc_notes"), [])
-    };
-
-    const lunchSelect = document.getElementById("lunchSelect");
-    const lunchStatus = document.getElementById("lunchStatus");
-    const lockLunchBtn = document.getElementById("lockLunchBtn");
-    const stopsList = document.getElementById("stopsList");
-    const progressBadge = document.getElementById("progressBadge");
-    const noteSource = document.getElementById("noteSource");
-    const noteInput = document.getElementById("noteInput");
-    const addNoteBtn = document.getElementById("addNoteBtn");
-    const notesList = document.getElementById("notesList");
-
-    lunchSelect.value = state.lunch;
-
-    function renderLunchStatus(justLocked = false) {
-      lunchStatus.textContent = justLocked
-        ? `Locked in for Friday 12:00 PM EST: ${state.lunch}`
-        : `Current pick: ${state.lunch}`;
+    function renderNav() {
+      const nav = document.getElementById('tab-nav');
+      nav.innerHTML = TABS.map(tab => {
+        const isActive = appState.activeTab === tab.id;
+        return `
+          <button
+            onclick="setActiveTab('${tab.id}')"
+            class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition border ${
+              isActive
+                ? 'bg-oak text-obsidian border-oak shadow-md'
+                : 'bg-espresso text-[#b8afa4] border-[#2c2723] hover:border-oak/40 hover:text-white'
+            }"
+          >
+            ${tab.label}
+          </button>
+        `;
+      }).join('');
     }
 
-    function renderStops() {
-      stopsList.innerHTML = "";
-      let completedCount = 0;
-      STOPS.forEach((stop) => {
-        const isDone = Boolean(state.done[stop.id]);
-        if (isDone) completedCount += 1;
+    // =========================================================================
+    // 6. REUSABLE ACTION BLOCKS (SEND TO TESLA + COPY + MAPS/RIDESHARE)
+    // =========================================================================
+    function renderActionButtons(placeName, address) {
+      const encodedAddr = encodeURIComponent(address);
+      const encodedQuery = encodeURIComponent(`${placeName}, ${address}`);
+      const appleMapsUrl = `https://maps.apple.com/?q=${encodedQuery}`;
+      const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodedQuery}`;
+      const uberUrl = `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=${encodedAddr}`;
+      const lyftUrl = `https://lyft.com/ride?id=lyft&destination[address]=${encodedAddr}`;
 
-        const row = document.createElement("div");
-        row.className = "row";
+      return `
+        <!-- Action Buttons for Each Stop -->
+        <div class="nav-actions" style="display: flex; gap: 8px; margin-top: 10px;">
+          <button 
+            onclick="sendToTesla('${escAttr(placeName)}', '${escAttr(address)}')" 
+            style="flex: 2; background: #e82127; color: #fff; border: none; border-radius: 8px; padding: 10px 12px; font-weight: 600; font-size: 14px; cursor: pointer;">
+            Send to Tesla
+          </button>
+          
+          <button 
+            onclick="copyAddress(this, '${escAttr(address)}')" 
+            style="flex: 1; background: #2c2c2e; color: #fff; border: 1px solid #3a3a3c; border-radius: 8px; padding: 10px 12px; font-weight: 500; font-size: 14px; cursor: pointer;">
+            Copy
+          </button>
+        </div>
 
-        const info = document.createElement("div");
-        const title = document.createElement("div");
-        title.className = "stop-title";
-        title.textContent = stop.title;
-        const meta = document.createElement("div");
-        meta.className = "stop-meta";
-        meta.textContent = stop.meta;
-        info.append(title, meta);
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = isDone ? "action done" : "action";
-        btn.textContent = isDone ? "Completed" : "Mark Done";
-        btn.addEventListener("click", () => {
-          state.done[stop.id] = !state.done[stop.id];
-          storage.set("btc_done", JSON.stringify(state.done));
-          renderStops();
-        });
-
-        row.append(info, btn);
-        stopsList.appendChild(row);
-      });
-      progressBadge.textContent = `${completedCount} / ${STOPS.length} Done`;
+        <!-- Secondary Map & Rideshare Quick Links -->
+        <div class="grid grid-cols-4 gap-1.5 mt-2">
+          <a href="${appleMapsUrl}" target="_blank" rel="noopener"
+             class="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-obsidian border border-[#2d2823] text-[11px] font-medium text-[#d4ccc2] hover:border-oak/50 hover:text-white transition">
+            <span>Apple Maps</span>
+          </a>
+          <a href="${googleMapsUrl}" target="_blank" rel="noopener"
+             class="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-obsidian border border-[#2d2823] text-[11px] font-medium text-[#d4ccc2] hover:border-oak/50 hover:text-white transition">
+            <span>Google Maps</span>
+          </a>
+          <a href="${uberUrl}" target="_blank" rel="noopener"
+             class="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-obsidian border border-[#2d2823] text-[11px] font-medium text-[#d4ccc2] hover:border-oak/50 hover:text-white transition">
+            <span>Uber</span>
+          </a>
+          <a href="${lyftUrl}" target="_blank" rel="noopener"
+             class="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-obsidian border border-[#2d2823] text-[11px] font-medium text-[#d4ccc2] hover:border-oak/50 hover:text-white transition">
+            <span>Lyft</span>
+          </a>
+        </div>
+      `;
     }
 
-    function renderNotes() {
-      notesList.innerHTML = "";
-      if (!state.notes.length) {
-        const empty = document.createElement("p");
-        empty.className = "empty";
-        empty.textContent = "No saved text or email updates yet.";
-        notesList.appendChild(empty);
-        return;
+    // =========================================================================
+    // 7. CHECK-IN TOGGLE LOGIC
+    // =========================================================================
+    function toggleCheckin(stopId, btnEl) {
+      appState.checkins[stopId] = !appState.checkins[stopId];
+      saveState();
+      if (btnEl) {
+        btnEl.classList.add('checkin-pop');
       }
-
-      state.notes.forEach((item) => {
-        const wrap = document.createElement("div");
-        wrap.className = "note-item";
-
-        const top = document.createElement("div");
-        top.className = "note-top";
-
-        const src = document.createElement("span");
-        src.className = "note-source";
-        src.textContent = `${item.source} · ${item.savedAt}`;
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "action small";
-        delBtn.textContent = "Delete";
-        delBtn.addEventListener("click", () => {
-          state.notes = state.notes.filter((n) => n.id !== item.id);
-          storage.set("btc_notes", JSON.stringify(state.notes));
-          renderNotes();
-        });
-
-        top.append(src, delBtn);
-
-        const body = document.createElement("div");
-        body.className = "note-body";
-        body.textContent = item.text;
-
-        wrap.append(top, body);
-        notesList.appendChild(wrap);
-      });
+      const stop = [TRIP_DATA.lodging, ...TRIP_DATA.stops].find(s => s.id === stopId);
+      if (appState.checkins[stopId] && stop) {
+        showToast(`John & Andy checked in at ${stop.shortTitle}!`);
+      }
+      renderApp();
     }
 
-    addNoteBtn.addEventListener("click", () => {
-      const text = noteInput.value.trim();
-      if (!text) return;
-      const now = new Date();
-      const savedAt = now.toLocaleDateString([], { month: "short", day: "numeric" }) + " " +
-        now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-      state.notes.unshift({
-        id: String(Date.now()),
-        source: noteSource.value,
-        text,
-        savedAt
+    // =========================================================================
+    // 8. OVERVIEW & ROUTE VIEW
+    // =========================================================================
+    function renderOverview() {
+      const allItems = [TRIP_DATA.lodging, ...TRIP_DATA.stops];
+      const checkedCount = allItems.filter(s => appState.checkins[s.id]).length;
+
+      return `
+        <!-- Trip Header Banner -->
+        <section class="bg-gradient-to-br from-espresso via-[#1d1915] to-cask border border-oak/30 rounded-3xl p-5 shadow-xl">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-oak/15 border border-oak/30 text-oak text-[11px] font-semibold">
+                John &amp; Andy Only • 2 Guests
+              </span>
+              <h2 class="font-serif text-2xl font-bold text-white mt-2">Louisville &amp; Bardstown Route</h2>
+              <p class="text-xs text-[#b0a79c] mt-1">Basecamp: <span class="text-[#f5f2eb] font-medium">140 West Washington Street 504, Louisville, KY 40202</span></p>
+            </div>
+            <div class="bg-obsidian/80 border border-[#2f2a24] rounded-2xl px-3.5 py-2.5 text-center shrink-0">
+              <p class="text-lg font-bold text-oak">${checkedCount}/${allItems.length}</p>
+              <p class="text-[10px] uppercase tracking-wider text-[#9c948a]">Checked In</p>
+            </div>
+          </div>
+
+          <!-- Route Quick Stats -->
+          <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-[#2c2620] text-center">
+            <div class="bg-obsidian/60 rounded-xl p-2.5">
+              <p class="text-[10px] uppercase tracking-wider text-[#8f877d]">Indy → LOU</p>
+              <p class="text-xs font-semibold text-white mt-0.5">1 hr 50 min</p>
+              <p class="text-[10px] text-oak">I-65 South</p>
+            </div>
+            <div class="bg-obsidian/60 rounded-xl p-2.5">
+              <p class="text-[10px] uppercase tracking-wider text-[#8f877d]">Whiskey Row</p>
+              <p class="text-xs font-semibold text-white mt-0.5">2–12 min walk</p>
+              <p class="text-[10px] text-oak">From #504</p>
+            </div>
+            <div class="bg-obsidian/60 rounded-xl p-2.5">
+              <p class="text-[10px] uppercase tracking-wider text-[#8f877d]">LOU → Bardstown</p>
+              <p class="text-xs font-semibold text-white mt-0.5">45 min drive</p>
+              <p class="text-[10px] text-oak">Fri 12:00 PM EST</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Chronological Cards -->
+        <section class="space-y-4">
+          ${allItems.map(item => {
+            const isChecked = !!appState.checkins[item.id];
+            return `
+              <article class="bg-espresso border ${isChecked ? 'border-emerald-500/50' : 'border-[#2b2621]'} rounded-2xl p-4 shadow-lg transition">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-md bg-cask text-oak text-[11px] font-bold">${item.day}</span>
+                      <span class="text-xs font-semibold text-oakLight">${item.timeEST}</span>
+                      <span class="text-[11px] text-[#8e867c]">• ${item.category}</span>
+                    </div>
+                    <h3 class="font-serif text-lg font-bold text-white leading-snug">${item.title}</h3>
+                    <p class="text-xs text-[#a89f94]">${item.subtitle}</p>
+                  </div>
+
+                  <button
+                    onclick="toggleCheckin('${item.id}', this)"
+                    class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${
+                      isChecked
+                        ? 'bg-emerald-950/80 border-emerald-500/60 text-emerald-300'
+                        : 'bg-cask border-[#38322c] text-[#c7beb4] hover:border-oak/50'
+                    }"
+                  >
+                    <span>${isChecked ? '✓ Checked In' : 'Check In'}</span>
+                  </button>
+                </div>
+
+                <!-- Address & Roster Pill -->
+                <div class="mt-3 p-3 rounded-xl bg-obsidian/80 border border-[#26221e] space-y-1.5">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="text-oak font-semibold">${item.guests}</span>
+                    <span class="font-mono text-[#8e867c]">Ref: ${item.confirmation}</span>
+                  </div>
+                  <p class="text-xs text-[#ebe5dc] font-medium">${item.address}</p>
+                  <p class="text-[11px] text-[#9c948a]">🚗 ${item.driveNote}</p>
+                  <p class="text-[11px] text-[#8a8278]">ℹ️ ${item.cancellation}</p>
+                </div>
+
+                <!-- Send to Tesla + Copy + Maps -->
+                ${renderActionButtons(item.title, item.address)}
+
+                <!-- Open Dedicated Tab Link -->
+                <div class="mt-3 pt-2.5 border-t border-[#26211c] flex items-center justify-between">
+                  <span class="text-[11px] text-[#8e867c]">${item.notablePours.length} notable pour(s) &amp; tasting notes</span>
+                  <button
+                    onclick="setActiveTab('${item.id}')"
+                    class="text-xs font-semibold text-oak hover:text-oakLight flex items-center gap-1"
+                  >
+                    <span>Open Details &amp; Pours</span>
+                    <span>→</span>
+                  </button>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 9. DEDICATED STOP DETAIL & INTERACTIVE TASTING VIEW
+    // =========================================================================
+    function renderStopDetail(stopId) {
+      const stop = stopId === 'lodging'
+        ? TRIP_DATA.lodging
+        : TRIP_DATA.stops.find(s => s.id === stopId);
+
+      if (!stop) return renderOverview();
+
+      const isChecked = !!appState.checkins[stop.id];
+      const stopLogs = appState.tastingLogs.filter(l => l.stopId === stop.id);
+      const savedNote = appState.stopNotes[stop.id] || '';
+
+      return `
+        <!-- Back to Overview -->
+        <div class="flex items-center justify-between">
+          <button onclick="setActiveTab('overview')" class="text-xs font-semibold text-oak hover:text-oakLight flex items-center gap-1.5 py-1">
+            <span>← Back to Full Route</span>
+          </button>
+          <span class="text-[11px] font-semibold text-[#9c948a]">${stop.guests}</span>
+        </div>
+
+        <!-- Primary Stop Card -->
+        <section class="bg-espresso border border-[#2d2823] rounded-3xl p-5 shadow-xl space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-oak/20 text-oak text-xs font-bold">${stop.day}</span>
+                <span class="text-xs font-semibold text-oakLight">${stop.timeEST}</span>
+              </div>
+              <h2 class="font-serif text-2xl font-bold text-white mt-1.5">${stop.title}</h2>
+              <p class="text-xs text-[#aba297] mt-0.5">${stop.subtitle}</p>
+            </div>
+
+            <button
+              onclick="toggleCheckin('${stop.id}', this)"
+              class="shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-bold border transition ${
+                isChecked
+                  ? 'bg-emerald-950/90 border-emerald-500/60 text-emerald-300'
+                  : 'bg-cask border-oak/40 text-oakLight hover:bg-oak hover:text-obsidian'
+              }"
+            >
+              ${isChecked ? '✓ Checked In' : 'Check In'}
+            </button>
+          </div>
+
+          <!-- Address & Logistics Box -->
+          <div class="bg-obsidian border border-[#28231e] rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-[#8f877d] uppercase tracking-wider text-[10px] font-semibold">Location Address</span>
+              <span class="font-mono text-[11px] text-oak">${stop.confirmation}</span>
+            </div>
+            <p class="text-sm font-semibold text-white">${stop.address}</p>
+            <p class="text-xs text-[#b5aca0]">🚗 ${stop.driveNote}</p>
+            <p class="text-xs text-[#8f877d]">📋 ${stop.cancellation}</p>
+
+            <!-- Send to Tesla & Copy Buttons -->
+            ${renderActionButtons(stop.title, stop.address)}
+          </div>
+
+          <!-- Highlights -->
+          <div>
+            <h3 class="text-xs uppercase tracking-wider text-oak font-bold mb-2">Experience Highlights for John &amp; Andy</h3>
+            <ul class="space-y-2">
+              ${stop.highlights.map(h => `
+                <li class="flex items-start gap-2.5 text-xs text-[#ded7ce] leading-relaxed">
+                  <span class="text-oak mt-0.5">◆</span>
+                  <span>${h}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        </section>
+
+        <!-- Notable Bourbons / Pours to Try -->
+        <section class="bg-espresso border border-[#2d2823] rounded-3xl p-5 shadow-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-serif text-lg font-bold text-white">Notable Pours to Try</h3>
+              <p class="text-xs text-[#9c948a]">Tap "+ Log Pour" to score for John &amp; Andy</p>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            ${stop.notablePours.map(pour => `
+              <div class="bg-obsidian/90 border border-[#29241f] rounded-2xl p-3.5 flex items-start justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h4 class="text-sm font-semibold text-white">${pour.name}</h4>
+                    <span class="px-2 py-0.5 rounded bg-cask text-oakLight text-[10px] font-mono font-semibold">${pour.proof}</span>
+                  </div>
+                  <p class="text-xs text-[#a39a8f] leading-relaxed">${pour.notes}</p>
+                </div>
+                <button
+                  onclick="quickLogPour('${stop.id}', '${escAttr(stop.shortTitle)}', '${escAttr(pour.name)}', '${escAttr(pour.proof)}')"
+                  class="shrink-0 px-3 py-2 rounded-xl bg-oak/15 hover:bg-oak text-oak hover:text-obsidian border border-oak/40 text-xs font-bold transition"
+                >
+                  + Log Pour
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- Logged Tastings at This Stop -->
+        <section class="bg-espresso border border-[#2d2823] rounded-3xl p-5 shadow-xl space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-lg font-bold text-white">John &amp; Andy Tasting Scores (${stopLogs.length})</h3>
+            <button
+              onclick="quickLogPour('${stop.id}', '${escAttr(stop.shortTitle)}', '', '')"
+              class="text-xs font-semibold text-oak hover:text-oakLight"
+            >
+              + Custom Pour
+            </button>
+          </div>
+
+          ${stopLogs.length === 0 ? `
+            <p class="text-xs text-[#8e867c] bg-obsidian/60 rounded-2xl p-4 text-center border border-dashed border-[#2f2923]">
+              No pours logged here yet. Tap <span class="text-oak font-semibold">+ Log Pour</span> above to rate a pour for John &amp; Andy.
+            </p>
+          ` : `
+            <div class="space-y-3">
+              ${stopLogs.map(log => renderTastingLogCard(log)).join('')}
+            </div>
+          `}
+
+          <!-- Stop Scratchpad Notes -->
+          <div class="pt-3 border-t border-[#29241f]">
+            <label class="block text-xs font-semibold text-[#b8afa4] mb-1.5">Stop Notes &amp; Bottle Finds (John &amp; Andy)</label>
+            <textarea
+              rows="2"
+              placeholder="Jot down gift shop bottle availability, bartender names, or dinner notes..."
+              oninput="updateStopNote('${stop.id}', this.value)"
+              class="w-full bg-obsidian border border-[#2e2923] focus:border-oak rounded-xl p-3 text-xs text-white placeholder-[#6b645c] outline-none"
+            >${savedNote}</textarea>
+          </div>
+        </section>
+      `;
+    }
+
+    function updateStopNote(stopId, val) {
+      appState.stopNotes[stopId] = val;
+      saveState();
+    }
+
+    // =========================================================================
+    // 10. INTERACTIVE TASTING LOG CARD & CONTROLS (JOHN & ANDY ONLY)
+    // =========================================================================
+    const FLAVOR_TAGS = ['Caramel', 'Charred Oak', 'Baking Spice', 'Dark Cherry', 'Vanilla', 'Leather'];
+
+    function renderTastingLogCard(log) {
+      return `
+        <div class="bg-obsidian border border-[#2b2620] rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] uppercase tracking-wider text-oak font-semibold">${log.stopName}</span>
+              <input
+                type="text"
+                value="${escAttr(log.pourName)}"
+                placeholder="Bourbon / Rye Name"
+                onchange="updateLogField('${log.id}', 'pourName', this.value)"
+                class="block w-full bg-transparent text-sm font-bold text-white border-b border-transparent focus:border-oak outline-none mt-0.5"
+              />
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                onclick="toggleBottleBought('${log.id}')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
+                  log.bottleBought
+                    ? 'bg-oak text-obsidian border-oak'
+                    : 'bg-cask text-[#a89f94] border-[#36302a]'
+                }"
+              >
+                ${log.bottleBought ? '🍾 Bottle Bought' : '+ Bottle'}
+              </button>
+              <button
+                onclick="deleteLog('${log.id}')"
+                title="Remove entry"
+                class="p-1.5 text-[#756d64] hover:text-tesla text-xs"
+              >✕</button>
+            </div>
+          </div>
+
+          <!-- Dual Sliders for John & Andy -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div class="bg-espresso/90 border border-[#29241f] rounded-xl p-3">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-bold text-white">John's Score</span>
+                <span class="font-mono font-bold text-oak text-sm">${Number(log.johnRating).toFixed(1)} / 10</span>
+              </div>
+              <input
+                type="range"
+                min="1"
+                max="10"
+                step="0.1"
+                value="${log.johnRating}"
+                oninput="updateLogRating('${log.id}', 'johnRating', this.value, this.previousElementSibling.lastElementChild)"
+                class="w-full"
+              />
+            </div>
+
+            <div class="bg-espresso/90 border border-[#29241f] rounded-xl p-3">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-bold text-white">Andy's Score</span>
+                <span class="font-mono font-bold text-oakLight text-sm">${Number(log.andyRating).toFixed(1)} / 10</span>
+              </div>
+              <input
+                type="range"
+                min="1"
+                max="10"
+                step="0.1"
+                value="${log.andyRating}"
+                oninput="updateLogRating('${log.id}', 'andyRating', this.value, this.previousElementSibling.lastElementChild)"
+                class="w-full"
+              />
+            </div>
+          </div>
+
+          <!-- Tasting Flavor Pills -->
+          <div class="flex flex-wrap gap-1.5">
+            ${FLAVOR_TAGS.map(tag => {
+              const active = (log.tags || []).includes(tag);
+              return `
+                <button
+                  onclick="toggleLogTag('${log.id}', '${tag}')"
+                  class="px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${
+                    active
+                      ? 'bg-oak/20 border-oak text-oakLight'
+                      : 'bg-espresso border-[#2c2722] text-[#8f877d] hover:text-white'
+                  }"
+                >
+                  ${tag}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Tasting Notes -->
+          <input
+            type="text"
+            value="${escAttr(log.notes || '')}"
+            placeholder="Tasting notes (finish, mouthfeel, worth buying)..."
+            onchange="updateLogField('${log.id}', 'notes', this.value)"
+            class="w-full bg-espresso border border-[#29241f] focus:border-oak rounded-xl px-3 py-2 text-xs text-[#e8e2d9] placeholder-[#6b645c] outline-none"
+          />
+        </div>
+      `;
+    }
+
+    function quickLogPour(stopId, stopName, pourName, proof) {
+      const newLog = {
+        id: 'log-' + Date.now(),
+        stopId,
+        stopName,
+        pourName: pourName || 'Custom Single Barrel Pour',
+        proof: proof || '',
+        johnRating: 8.5,
+        andyRating: 8.5,
+        tags: [],
+        notes: '',
+        bottleBought: false
+      };
+      appState.tastingLogs.unshift(newLog);
+      saveState();
+      showToast(`Added "${newLog.pourName}" to John & Andy's ledger`);
+      renderApp();
+    }
+
+    function updateLogRating(logId, field, value, labelEl) {
+      const log = appState.tastingLogs.find(l => l.id === logId);
+      if (!log) return;
+      log[field] = parseFloat(value);
+      if (labelEl) {
+        labelEl.textContent = `${Number(value).toFixed(1)} / 10`;
+      }
+      saveState();
+    }
+
+    function updateLogField(logId, field, value) {
+      const log = appState.tastingLogs.find(l => l.id === logId);
+      if (!log) return;
+      log[field] = value;
+      saveState();
+    }
+
+    function toggleLogTag(logId, tag) {
+      const log = appState.tastingLogs.find(l => l.id === logId);
+      if (!log) return;
+      log.tags = log.tags || [];
+      if (log.tags.includes(tag)) {
+        log.tags = log.tags.filter(t => t !== tag);
+      } else {
+        log.tags.push(tag);
+      }
+      saveState();
+      renderApp();
+    }
+
+    function toggleBottleBought(logId) {
+      const log = appState.tastingLogs.find(l => l.id === logId);
+      if (!log) return;
+      log.bottleBought = !log.bottleBought;
+      saveState();
+      renderApp();
+    }
+
+    function deleteLog(logId) {
+      appState.tastingLogs = appState.tastingLogs.filter(l => l.id !== logId);
+      saveState();
+      renderApp();
+    }
+
+    // =========================================================================
+    // 11. TASTING LEDGER & LIVE TRIP SUMMARY VIEW
+    // =========================================================================
+    function renderLedgerSummary() {
+      const allItems = [TRIP_DATA.lodging, ...TRIP_DATA.stops];
+      const checkedCount = allItems.filter(s => appState.checkins[s.id]).length;
+      const logs = appState.tastingLogs;
+      const bottlesBought = logs.filter(l => l.bottleBought);
+
+      const johnTop = logs.length
+        ? [...logs].sort((a, b) => b.johnRating - a.johnRating)[0]
+        : null;
+      const andyTop = logs.length
+        ? [...logs].sort((a, b) => b.andyRating - a.andyRating)[0]
+        : null;
+
+      return `
+        <!-- Live Trip Dashboard -->
+        <section class="bg-gradient-to-br from-espresso to-cask border border-oak/35 rounded-3xl p-5 shadow-xl space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.16em] text-oak font-semibold">John &amp; Andy Trip Summary</p>
+              <h2 class="font-serif text-2xl font-bold text-white mt-0.5">Tasting Ledger &amp; Stats</h2>
+            </div>
+            <button
+              onclick="exportTripRecap()"
+              class="px-3.5 py-2.5 rounded-xl bg-oak hover:bg-oakLight text-obsidian font-bold text-xs transition shadow-md"
+            >
+              Share Recap
+            </button>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-obsidian/80 border border-[#2b2520] rounded-2xl p-3 text-center">
+              <p class="text-xl font-bold text-white">${checkedCount}/${allItems.length}</p>
+              <p class="text-[10px] uppercase tracking-wider text-[#9c948a] mt-0.5">Stops Visited</p>
+            </div>
+            <div class="bg-obsidian/80 border border-[#2b2520] rounded-2xl p-3 text-center">
+              <p class="text-xl font-bold text-oak">${logs.length}</p>
+              <p class="text-[10px] uppercase tracking-wider text-[#9c948a] mt-0.5">Pours Logged</p>
+            </div>
+            <div class="bg-obsidian/80 border border-[#2b2520] rounded-2xl p-3 text-center">
+              <p class="text-xl font-bold text-oakLight">${bottlesBought.length}</p>
+              <p class="text-[10px] uppercase tracking-wider text-[#9c948a] mt-0.5">Bottles Bought</p>
+            </div>
+          </div>
+
+          <!-- Top Rated Pours for John & Andy -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-obsidian/90 border border-[#2b2520] rounded-2xl p-3.5">
+              <p class="text-[10px] uppercase tracking-wider text-oak font-bold">John's Highest Rated</p>
+              ${johnTop ? `
+                <p class="text-sm font-bold text-white mt-1">${johnTop.pourName}</p>
+                <p class="text-xs text-oakLight font-mono mt-0.5">${Number(johnTop.johnRating).toFixed(1)} / 10 • ${johnTop.stopName}</p>
+              ` : `<p class="text-xs text-[#7d756c] mt-1">Log a pour below to rank</p>`}
+            </div>
+
+            <div class="bg-obsidian/90 border border-[#2b2520] rounded-2xl p-3.5">
+              <p class="text-[10px] uppercase tracking-wider text-oakLight font-bold">Andy's Highest Rated</p>
+              ${andyTop ? `
+                <p class="text-sm font-bold text-white mt-1">${andyTop.pourName}</p>
+                <p class="text-xs text-oak font-mono mt-0.5">${Number(andyTop.andyRating).toFixed(1)} / 10 • ${andyTop.stopName}</p>
+              ` : `<p class="text-xs text-[#7d756c] mt-1">Log a pour below to rank</p>`}
+            </div>
+          </div>
+        </section>
+
+        <!-- Quick Add Pour Form -->
+        <section class="bg-espresso border border-[#2d2823] rounded-3xl p-5 shadow-xl space-y-3">
+          <h3 class="font-serif text-lg font-bold text-white">Log a New Pour</h3>
+          <form onsubmit="handleAddLedgerPour(event)" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <select id="ledger-stop-select" class="bg-obsidian border border-[#302b25] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-oak">
+                ${allItems.map(s => `<option value="${s.id}">${s.shortTitle}</option>`).join('')}
+              </select>
+              <input
+                type="text"
+                id="ledger-pour-name"
+                required
+                placeholder="Bourbon / Rye Name (e.g., Michter's 10 Yr)"
+                class="bg-obsidian border border-[#302b25] rounded-xl px-3 py-2.5 text-xs text-white placeholder-[#6b645c] outline-none focus:border-oak"
+              />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-oak hover:bg-oakLight text-obsidian font-bold text-xs transition">
+              + Add Pour to John &amp; Andy's Ledger
+            </button>
+          </form>
+        </section>
+
+        <!-- Complete Pour History -->
+        <section class="space-y-3">
+          <h3 class="font-serif text-lg font-bold text-white px-1">All Logged Pours (${logs.length})</h3>
+          ${logs.length === 0 ? `
+            <div class="bg-espresso border border-[#2b2621] rounded-2xl p-6 text-center text-xs text-[#8e867c]">
+              No pours logged yet. Add your first tasting above!
+            </div>
+          ` : logs.map(log => renderTastingLogCard(log)).join('')}
+        </section>
+      `;
+    }
+
+    function handleAddLedgerPour(e) {
+      e.preventDefault();
+      const stopId = document.getElementById('ledger-stop-select').value;
+      const pourName = document.getElementById('ledger-pour-name').value.trim();
+      const allItems = [TRIP_DATA.lodging, ...TRIP_DATA.stops];
+      const stop = allItems.find(s => s.id === stopId) || allItems[0];
+      if (!pourName) return;
+      quickLogPour(stop.id, stop.shortTitle, pourName, '');
+    }
+
+    async function exportTripRecap() {
+      const lines = [
+        '🥃 LOUISVILLE & BARDSTOWN BOURBON TRIP — JOHN & ANDY',
+        'Basecamp: 140 West Washington Street 504, Louisville, KY 40202',
+        '',
+        'TASTING LEDGER:'
+      ];
+      appState.tastingLogs.forEach((l, i) => {
+        lines.push(`${i + 1}. ${l.pourName} (${l.stopName}) — John: ${l.johnRating}/10 | Andy: ${l.andyRating}/10${l.bottleBought ? ' [BOTTLE BOUGHT]' : ''}`);
       });
-      storage.set("btc_notes", JSON.stringify(state.notes));
-      noteInput.value = "";
-      renderNotes();
-    });
+      const summaryText = lines.join('\n');
 
-    lockLunchBtn.addEventListener("click", () => {
-      state.lunch = lunchSelect.value;
-      storage.set("btc_lunch", state.lunch);
-      renderLunchStatus(true);
-    });
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'John & Andy Bourbon Trip Recap',
+            text: summaryText
+          });
+          return;
+        } catch (e) {}
+      }
+      fallbackCopyText(summaryText);
+      showToast('John & Andy trip recap copied to clipboard!');
+    }
 
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.tab).classList.add("active");
-      });
-    });
+    // =========================================================================
+    // 12. MASTER RENDER LOOP
+    // =========================================================================
+    function renderApp() {
+      renderNav();
+      const main = document.getElementById('main-content');
+      const tab = appState.activeTab;
 
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      state.done = {};
-      state.notes = [];
-      state.lunch = "Bardstown Bourbon Company Kitchen & Bar";
-      lunchSelect.value = state.lunch;
-      storage.remove("btc_done");
-      storage.remove("btc_notes");
-      storage.remove("btc_lunch");
-      renderStops();
-      renderNotes();
-      renderLunchStatus(false);
-    });
+      if (tab === 'overview') {
+        main.innerHTML = renderOverview();
+      } else if (tab === 'ledger') {
+        main.innerHTML = renderLedgerSummary();
+      } else {
+        main.innerHTML = renderStopDetail(tab);
+      }
+    }
 
-    renderLunchStatus(false);
-    renderStops();
-    renderNotes();
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initLockScreen();
+      renderApp();
+    });
   </script>
 </body>
 </html>
