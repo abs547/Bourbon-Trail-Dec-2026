@@ -1,1666 +1,812 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Bourbon '26" />
-  <meta name="theme-color" content="#120c08" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%231b110a'/%3E%3Ccircle cx='90' cy='90' r='56' fill='none' stroke='%23e08a2e' stroke-width='8'/%3E%3Cpath d='M62 72h56l-10 46H72z' fill='%23e08a2e'/%3E%3C/svg%3E" />
-  <title>Bourbon '26 — Louisville & Bardstown (Andy & John)</title>
-  <style>
-    :root {
-      --font-scale: 1.15;
-      --bg: #100b08;
-      --bg-elevated: #1b120c;
-      --bg-card: #22160f;
-      --bg-card-alt: #291b12;
-      --border: #3d2a1c;
-      --amber: #e08a2e;
-      --amber-light: #f6b25e;
-      --amber-dim: rgba(224, 138, 46, 0.16);
-      --gold: #edd08d;
-      --text: #fbf3ea;
-      --text-muted: #c2ab96;
-      --text-soft: #947d68;
-      --green: #4ec482;
-      --green-dim: rgba(78, 196, 130, 0.15);
-      --red: #e56b5f;
-      --blue: #64aff5;
-      --waze: #33ccff;
-      --waze-text: #081726;
-      --radius: 18px;
-      --radius-sm: 11px;
-      --safe-top: env(safe-area-inset-top, 14px);
-      --safe-bottom: env(safe-area-inset-bottom, 14px);
-      --dock-offset: 86px;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bourbon Trail '26">
+<title>Bourbon Trail '26 — John & Andy</title>
+<style>
+  :root {
+    --bg: #0f0d0c;
+    --card: #1a1614;
+    --card-border: #2e2621;
+    --amber: #d97706;
+    --amber-glow: #f59e0b;
+    --gold: #fbbf24;
+    --text: #f5f0eb;
+    --muted: #a89f96;
+    --danger: #ef4444;
+    --success: #10b981;
+    --tesla: #e31937;
+    --waze: #33ccff;
+    --input-bg: #120f0e;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 17px;
+    line-height: 1.5;
+    padding-bottom: 64px;
+  }
 
-    html {
-      font-size: calc(16px * var(--font-scale));
-    }
+  /* Lock Screen */
+  #lock-screen {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at top, #271b12 0%, #0f0d0c 75%);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+  .lock-badge {
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  #lock-screen h1 {
+    font-size: 28px;
+    margin: 0 0 8px;
+    font-weight: 700;
+  }
+  #lock-screen p {
+    color: var(--muted);
+    margin: 0 0 24px;
+    font-size: 16px;
+  }
+  .passcode-row {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 320px;
+  }
+  #passcode-input {
+    flex: 1;
+    background: #1c1714;
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    font-size: 22px;
+    text-align: center;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 14px;
+    border-radius: 12px;
+    outline: none;
+  }
+  #passcode-input:focus { border-color: var(--amber-glow); }
+  #unlock-btn {
+    background: var(--amber);
+    color: #110d0a;
+    border: none;
+    font-weight: 700;
+    font-size: 17px;
+    padding: 0 22px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  #lock-error {
+    color: var(--danger);
+    font-size: 15px;
+    margin-top: 12px;
+    min-height: 22px;
+  }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+  /* Header & Nav */
+  header {
+    padding: 20px 18px 14px;
+    background: linear-gradient(180deg, #221913 0%, #0f0d0c 100%);
+    border-bottom: 1px solid var(--card-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .trip-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .trip-sub {
+    font-size: 14px;
+    color: var(--gold);
+    margin: 2px 0 0;
+  }
+  .lock-mini-btn {
+    background: #241e1a;
+    border: 1px solid var(--card-border);
+    color: var(--muted);
+    font-size: 14px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
 
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(ellipse at top right, rgba(224, 138, 46, 0.14), transparent 50%),
-        radial-gradient(ellipse at bottom left, rgba(140, 72, 18, 0.14), transparent 55%),
-        var(--bg);
-      color: var(--text);
-      min-height: 100dvh;
-      padding-bottom: calc(var(--dock-offset) + 28px);
-      line-height: 1.48;
-      overflow-x: hidden;
-    }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    background: #1c1714;
+    border: 1px solid var(--card-border);
+    color: var(--muted);
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--amber);
+    color: #120d09;
+    border-color: var(--amber);
+  }
 
-    /* CALENDAR MM / DD LOCK SCREEN */
-    #lock-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: linear-gradient(170deg, #1d120b 0%, #0b0806 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: calc(18px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
-      text-align: center;
-      overflow-y: auto;
-    }
-    #lock-screen.hidden { display: none; }
+  main {
+    padding: 16px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
 
-    .cal-card {
-      width: 100%;
-      max-width: 340px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
-      margin-bottom: 14px;
-    }
-    .cal-header {
-      background: linear-gradient(135deg, var(--amber), #8d450e);
-      color: #150c05;
-      padding: 8px 14px;
-      font-size: 0.75rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 1.1px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .cal-body {
-      padding: 16px 14px;
-    }
-    .lock-title {
-      font-size: 1.25rem;
-      font-weight: 850;
-      margin: 0 0 4px;
-      letter-spacing: -0.25px;
-    }
-    .lock-hint {
-      font-size: 0.85rem;
-      color: var(--amber-light);
-      font-weight: 700;
-      margin: 0 0 14px;
-    }
-    .date-blank-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-    .date-slot-group {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-    .date-slot-lbl {
-      font-size: 0.65rem;
-      font-weight: 800;
-      letter-spacing: 0.9px;
-      color: var(--text-soft);
-      text-transform: uppercase;
-    }
-    .date-slot-input {
-      width: 82px;
-      height: 52px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      background: rgba(16, 11, 8, 0.85);
-      color: var(--text);
-      font-size: 1.35rem;
-      font-weight: 850;
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 3px;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .date-slot-input:focus {
-      border-color: var(--amber);
-      box-shadow: 0 0 0 3px rgba(224, 138, 46, 0.22);
-    }
-    .date-slot-input.filled {
-      border-color: rgba(246, 178, 94, 0.65);
-      color: var(--amber-light);
-    }
-    .date-slash {
-      font-size: 1.65rem;
-      font-weight: 800;
-      color: var(--amber);
-      margin-top: 16px;
-      user-select: none;
-      pointer-events: none;
-    }
-    .lock-error {
-      color: var(--red);
-      font-size: 0.8rem;
-      min-height: 20px;
-      margin: 6px 0 10px;
-      font-weight: 700;
-    }
-    .keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 76px);
-      gap: 10px;
-      justify-content: center;
-    }
-    .key-btn {
-      height: 56px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text);
-      font-size: 1.25rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.12s, transform 0.08s;
-    }
-    .key-btn:active {
-      background: var(--amber-dim);
-      transform: scale(0.95);
-    }
-    .key-btn.action {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
+  .day-header {
+    margin: 18px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--card-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .day-header h2 {
+    margin: 0;
+    font-size: 20px;
+    color: var(--gold);
+  }
+  .day-header span {
+    font-size: 14px;
+    color: var(--muted);
+  }
 
-    /* TOP HEADER WITH PINNED TOP-RIGHT Aa TOGGLE */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 60;
-      background: rgba(16, 11, 8, 0.94);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
-      padding: calc(10px + var(--safe-top)) 14px 10px;
-    }
-    .header-grid {
-      max-width: 820px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 10px;
-    }
-    .header-brand {
-      min-width: 0;
-    }
-    .trip-kicker {
-      font-size: 0.6875rem;
-      text-transform: uppercase;
-      letter-spacing: 0.85px;
-      color: var(--amber-light);
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .trip-title {
-      font-size: 1.15rem;
-      font-weight: 850;
-      letter-spacing: -0.3px;
-      margin: 1px 0 0;
-      line-height: 1.22;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .top-right-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .aa-toggle-btn {
-      background: linear-gradient(135deg, rgba(224, 138, 46, 0.25), rgba(141, 69, 14, 0.25));
-      border: 1px solid var(--amber);
-      color: var(--amber-light);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 0.8125rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 4px 14px rgba(224, 138, 46, 0.18);
-    }
-    .aa-toggle-btn:active {
-      transform: scale(0.96);
-    }
-    .mini-pill {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      border-radius: 999px;
-      padding: 7px 10px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .mini-pill:active {
-      background: var(--amber-dim);
-      color: var(--text);
-    }
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .time-pill {
+    background: rgba(217, 119, 6, 0.18);
+    color: var(--gold);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    display: inline-block;
+  }
+  .drive-badge {
+    font-size: 13px;
+    color: var(--muted);
+    background: #231d19;
+    padding: 4px 9px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+  .venue-name {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 6px 0 4px;
+  }
+  .venue-address {
+    font-size: 15px;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
 
-    /* TOP HORIZONTAL STOP STRIP */
-    .stop-strip {
-      max-width: 820px;
-      margin: 9px auto 0;
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .stop-strip::-webkit-scrollbar { display: none; }
-    .stop-chip {
-      flex: 0 0 auto;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--text-muted);
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .stop-chip.active {
-      background: var(--amber);
-      border-color: var(--amber);
-      color: #130b05;
-      font-weight: 800;
-    }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    background: #14100e;
+    border: 1px solid #261f1b;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+  .meta-row {
+    display: flex;
+    flex-direction: column;
+  }
+  .meta-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .meta-val {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .cutoff-val {
+    color: #fca5a5;
+  }
 
-    /* MAIN CONTENT */
-    main {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 14px 14px 10px;
-    }
+  /* Action Buttons */
+  .btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 12px;
+    border-radius: 11px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--card-border);
+    background: #241e1a;
+    color: var(--text);
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn-tesla {
+    background: rgba(227, 25, 55, 0.16);
+    border-color: rgba(227, 25, 55, 0.45);
+    color: #ff8fa0;
+  }
+  .btn-waze {
+    background: rgba(51, 204, 255, 0.14);
+    border-color: rgba(51, 204, 255, 0.4);
+    color: #7dd3fc;
+  }
+  .btn-link {
+    background: rgba(217, 119, 6, 0.16);
+    border-color: rgba(217, 119, 6, 0.45);
+    color: var(--gold);
+  }
+  .btn-full {
+    grid-column: 1 / -1;
+  }
 
-    .overview-banner {
-      background: linear-gradient(135deg, rgba(224, 138, 46, 0.16), rgba(34, 22, 15, 0.95));
-      border: 1px solid rgba(246, 178, 94, 0.35);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      margin-bottom: 14px;
-    }
-    .overview-banner-title {
-      font-size: 1rem;
-      font-weight: 850;
-      color: var(--amber-light);
-      margin: 0 0 4px;
-    }
-    .overview-banner-sub {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin: 0;
-    }
+  /* Expandable Tasting & Notes */
+  details {
+    background: #14100e;
+    border: 1px solid #261f1b;
+    border-radius: 12px;
+    padding: 12px;
+  }
+  summary {
+    font-weight: 600;
+    color: var(--gold);
+    cursor: pointer;
+    font-size: 16px;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  summary::-webkit-details-marker { display: none; }
+  .tasting-body {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #261f1b;
+  }
+  .notable-list {
+    margin: 0 0 14px;
+    padding-left: 18px;
+    font-size: 15px;
+    color: #e5ddd5;
+  }
+  .notable-list li { margin-bottom: 4px; }
 
-    /* HERO GRAPHIC BANNER ON EACH CARD */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-    }
-    .card.checked-in {
-      border-color: var(--green);
-      box-shadow: 0 10px 28px rgba(78, 196, 130, 0.14);
-    }
-    .card-art-banner {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 15px;
-      background: linear-gradient(125deg, #2d1b0f 0%, #1a1009 65%, #120b06 100%);
-      border-bottom: 1px solid var(--border);
-    }
-    .card-art-svg {
-      width: 56px;
-      height: 56px;
-      flex-shrink: 0;
-      border-radius: 14px;
-      background: rgba(224, 138, 46, 0.12);
-      border: 1px solid rgba(246, 178, 94, 0.25);
-      padding: 6px;
-    }
-    .card-art-meta {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-    .time-pill {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 800;
-      color: var(--amber-light);
-      background: var(--amber-dim);
-      border: 1px solid rgba(246, 178, 94, 0.28);
-      padding: 3px 9px;
-      border-radius: 7px;
-      margin-bottom: 4px;
-    }
-    .status-pill {
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      flex-shrink: 0;
-    }
-    .status-confirmed {
-      background: var(--green-dim);
-      color: var(--green);
-      border: 1px solid rgba(78, 196, 130, 0.35);
-    }
-    .status-pending {
-      background: var(--amber-dim);
-      color: var(--amber-light);
-      border: 1px solid rgba(224, 138, 46, 0.4);
-    }
-    .status-checkin {
-      background: rgba(100, 175, 245, 0.16);
-      color: var(--blue);
-      border: 1px solid rgba(100, 175, 245, 0.35);
-    }
+  .log-field {
+    margin-bottom: 12px;
+  }
+  .log-field label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .log-field input[type="text"],
+  .log-field textarea {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 16px;
+    font-family: inherit;
+  }
+  .log-field textarea { min-height: 70px; resize: vertical; }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  input[type="range"] {
+    flex: 1;
+    accent-color: var(--amber-glow);
+    height: 28px;
+  }
+  .score-pill {
+    background: var(--amber);
+    color: #120d09;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 8px;
+    min-width: 52px;
+    text-align: center;
+    font-size: 15px;
+  }
 
-    .card-body {
-      padding: 15px;
-    }
-    .venue-title {
-      font-size: 1.2rem;
-      font-weight: 850;
-      margin: 0 0 3px;
-      letter-spacing: -0.25px;
-      line-height: 1.25;
-    }
-    .venue-sub {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin: 0 0 12px;
-    }
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #27201c;
+    color: var(--gold);
+    border: 1px solid var(--amber);
+    padding: 12px 20px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    z-index: 9000;
+    transition: transform 0.25s ease;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
 
-    /* FAMOUS FOR CALLOUT */
-    .famous-box {
-      background: linear-gradient(135deg, rgba(224, 138, 46, 0.13), rgba(237, 208, 141, 0.05));
-      border-left: 4px solid var(--amber);
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      padding: 11px 13px;
-      margin-bottom: 12px;
-    }
-    .famous-label {
-      font-size: 0.6875rem;
-      font-weight: 850;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--amber-light);
-      margin-bottom: 3px;
-    }
-    .famous-text {
-      font-size: 0.86rem;
-      color: var(--text);
-      margin: 0;
-      line-height: 1.45;
-    }
-
-    /* RESERVATION & LOGISTICS GRID */
-    .info-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
-      margin-bottom: 11px;
-    }
-    @media (max-width: 560px) {
-      .info-grid { grid-template-columns: 1fr; }
-    }
-    body.large-text .info-grid {
-      grid-template-columns: 1fr;
-    }
-    .info-cell {
-      background: rgba(16, 11, 8, 0.62);
-      border: 1px solid rgba(61, 42, 28, 0.85);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-    }
-    .info-kicker {
-      font-size: 0.6875rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: var(--text-soft);
-      margin-bottom: 3px;
-    }
-    .info-val {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text);
-      word-break: break-word;
-    }
-    .info-val.cancel {
-      color: var(--amber-light);
-    }
-
-    .transit-note {
-      background: var(--bg-card-alt);
-      border: 1px dashed rgba(246, 178, 94, 0.35);
-      border-radius: var(--radius-sm);
-      padding: 9px 12px;
-      font-size: 0.8125rem;
-      color: var(--text-muted);
-      margin-bottom: 11px;
-    }
-
-    /* COMPACT SIDE-BY-SIDE NAVIGATION ROW (SEND TO TESLA + OPEN IN WAZE) */
-    .nav-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .btn-nav {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 7px 10px;
-      border-radius: 9px;
-      border: 1px solid transparent;
-      font-size: 0.76rem;
-      font-weight: 750;
-      text-decoration: none;
-      cursor: pointer;
-      line-height: 1.2;
-      white-space: nowrap;
-      transition: transform 0.1s ease, opacity 0.15s ease;
-    }
-    .btn-nav:active {
-      transform: scale(0.97);
-    }
-    .act-tesla {
-      background: linear-gradient(135deg, #c92626, #8d1616);
-      border-color: #e44b4b;
-      color: #ffffff;
-    }
-    .act-waze {
-      background: var(--waze);
-      border-color: #7ae0ff;
-      color: var(--waze-text);
-    }
-
-    /* SECONDARY ACTION BUTTONS */
-    .action-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .act-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--text);
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      line-height: 1.25;
-      transition: transform 0.1s ease, background 0.15s ease;
-    }
-    body.large-text .act-btn {
-      flex: 1 1 calc(50% - 8px);
-    }
-    .act-btn:active { transform: scale(0.97); }
-    .act-booking {
-      background: rgba(100, 175, 245, 0.15);
-      border-color: rgba(100, 175, 245, 0.45);
-      color: #9ecdf9;
-    }
-    .act-call {
-      background: rgba(78, 196, 130, 0.15);
-      border-color: rgba(78, 196, 130, 0.45);
-      color: #8ce5b2;
-    }
-    .act-checkin {
-      background: var(--green-dim);
-      border-color: var(--green);
-      color: var(--green);
-    }
-    .act-checkin.done {
-      background: var(--green);
-      color: #09180f;
-    }
-
-    /* POURS & TASTING LEDGER */
-    .divider {
-      height: 1px;
-      background: var(--border);
-      margin: 14px 0;
-    }
-    .sub-heading {
-      font-size: 0.75rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--gold);
-      margin: 0 0 8px;
-    }
-    .pour-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 13px;
-    }
-    .pour-chip {
-      background: rgba(237, 208, 141, 0.1);
-      border: 1px solid rgba(237, 208, 141, 0.28);
-      color: var(--gold);
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 9px;
-    }
-    .rating-panel {
-      background: rgba(16, 11, 8, 0.6);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .rating-item {
-      margin-bottom: 11px;
-    }
-    .rating-item:last-child { margin-bottom: 0; }
-    .rating-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-bottom: 5px;
-    }
-    .rating-val {
-      color: var(--amber-light);
-      font-variant-numeric: tabular-nums;
-    }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--amber);
-      height: 8px;
-      cursor: pointer;
-    }
-    .field-input, .field-area {
-      width: 100%;
-      background: rgba(16, 11, 8, 0.78);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.875rem;
-      padding: 10px 12px;
-      margin-top: 8px;
-      resize: vertical;
-      line-height: 1.45;
-    }
-    .field-input:focus, .field-area:focus {
-      outline: none;
-      border-color: var(--amber);
-    }
-
-    /* SUMMARY STATS */
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 9px;
-      margin-bottom: 14px;
-    }
-    .stat-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 8px;
-      text-align: center;
-    }
-    .stat-big {
-      font-size: 1.35rem;
-      font-weight: 850;
-      color: var(--amber-light);
-    }
-    .stat-small {
-      font-size: 0.6875rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* PERSISTENT BOTTOM TAB BAR */
-    .bottom-dock {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 80;
-      background: rgba(16, 11, 8, 0.96);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-top: 1px solid var(--border);
-      padding: 7px 10px calc(7px + var(--safe-bottom));
-    }
-    .dock-tabs {
-      max-width: 820px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 5px;
-    }
-    .dock-tab {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 6px 4px;
-      border-radius: 12px;
-      border: 1px solid transparent;
-      background: var(--bg-elevated);
-      color: var(--text-muted);
-      font-size: 0.72rem;
-      font-weight: 800;
-      cursor: pointer;
-      line-height: 1.2;
-      text-align: center;
-    }
-    .dock-tab .dock-sub {
-      font-size: 0.6rem;
-      font-weight: 600;
-      color: var(--text-soft);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-    .dock-tab.active {
-      background: var(--amber-dim);
-      border-color: var(--amber);
-      color: var(--amber-light);
-    }
-    .dock-tab.active .dock-sub {
-      color: var(--gold);
-    }
-
-    .toast {
-      position: fixed;
-      bottom: calc(var(--dock-offset) + 14px);
-      left: 50%;
-      transform: translateX(-50%) translateY(80px);
-      background: #2d1f15;
-      border: 1px solid var(--amber);
-      color: var(--text);
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 0.8125rem;
-      font-weight: 700;
-      z-index: 9000;
-      opacity: 0;
-      transition: all 0.25s ease;
-      pointer-events: none;
-      max-width: 90vw;
-      text-align: center;
-    }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-  </style>
+  .hidden { display: none !important; }
+</style>
 </head>
 <body>
 
-  <!-- CALENDAR MM / DD LOCK SCREEN -->
-  <div id="lock-screen">
-    <div class="cal-card">
-      <div class="cal-header">
-        <span>Bourbon '26 Calendar</span>
-        <span>Dec 17–19</span>
-      </div>
-      <div class="cal-body">
-        <h1 class="lock-title">Andy &amp; John</h1>
-        <p class="lock-hint">Hint: Last date at Lilly</p>
-        <div class="date-blank-wrap" role="group" aria-label="Calendar date MM DD">
-          <div class="date-slot-group">
-            <label class="date-slot-lbl" for="mm-input">Month</label>
-            <input
-              id="mm-input"
-              class="date-slot-input"
-              type="text"
-              inputmode="numeric"
-              maxlength="2"
-              placeholder="MM"
-              autocomplete="off"
-              aria-label="Month MM"
-            />
-          </div>
-          <span class="date-slash" aria-hidden="true">/</span>
-          <div class="date-slot-group">
-            <label class="date-slot-lbl" for="dd-input">Day</label>
-            <input
-              id="dd-input"
-              class="date-slot-input"
-              type="text"
-              inputmode="numeric"
-              maxlength="2"
-              placeholder="DD"
-              autocomplete="off"
-              aria-label="Day DD"
-            />
-          </div>
-        </div>
-        <div class="lock-error" id="lock-error"></div>
-      </div>
-    </div>
-
-    <div class="keypad">
-      <button class="key-btn" type="button" onclick="pressDigit('1')">1</button>
-      <button class="key-btn" type="button" onclick="pressDigit('2')">2</button>
-      <button class="key-btn" type="button" onclick="pressDigit('3')">3</button>
-      <button class="key-btn" type="button" onclick="pressDigit('4')">4</button>
-      <button class="key-btn" type="button" onclick="pressDigit('5')">5</button>
-      <button class="key-btn" type="button" onclick="pressDigit('6')">6</button>
-      <button class="key-btn" type="button" onclick="pressDigit('7')">7</button>
-      <button class="key-btn" type="button" onclick="pressDigit('8')">8</button>
-      <button class="key-btn" type="button" onclick="pressDigit('9')">9</button>
-      <button class="key-btn action" type="button" onclick="clearDateEntry()">Clear</button>
-      <button class="key-btn" type="button" onclick="pressDigit('0')">0</button>
-      <button class="key-btn action" type="button" onclick="backspaceDateEntry()">⌫</button>
-    </div>
+<!-- Passcode Lock -->
+<div id="lock-screen">
+  <div class="lock-badge">Private Trip Agenda</div>
+  <h1>Bourbon Trail ’26</h1>
+  <p>John &amp; Andy • Dec 17–19, 2026</p>
+  <div class="passcode-row">
+    <input type="password" id="passcode-input" maxlength="8" placeholder="••" autocomplete="off">
+    <button id="unlock-btn" onclick="checkPasscode()">Unlock</button>
   </div>
+  <div id="lock-error"></div>
+</div>
 
-  <!-- STICKY TOP HEADER WITH PINNED TOP-RIGHT Aa TOGGLE -->
-  <header>
-    <div class="header-grid">
-      <div class="header-brand">
-        <div class="trip-kicker">Dec 17–19, 2026 • EST • Andy &amp; John</div>
-        <div class="trip-title">Louisville &amp; Bardstown</div>
-      </div>
-      <div class="top-right-controls">
-        <button class="aa-toggle-btn" id="aa-btn" type="button" onclick="cycleFontSize()" aria-label="Cycle text size">
-          Aa 115%
-        </button>
-        <button class="mini-pill" type="button" onclick="exportNotes()">Export</button>
-        <button class="mini-pill" type="button" onclick="lockApp()">Lock</button>
-      </div>
+<header>
+  <div class="header-top">
+    <div>
+      <h1 class="trip-title">Bourbon Trail ’26</h1>
+      <div class="trip-sub">John &amp; Andy • All Times EST</div>
     </div>
-    <div class="stop-strip" id="stop-strip"></div>
-  </header>
+    <button class="lock-mini-btn" onclick="lockApp()">Lock</button>
+  </div>
+  <div class="tabs" id="day-tabs">
+    <button class="tab-btn active" data-filter="all" onclick="setFilter('all', this)">All Days</button>
+    <button class="tab-btn" data-filter="thu" onclick="setFilter('thu', this)">Thu Dec 17</button>
+    <button class="tab-btn" data-filter="fri" onclick="setFilter('fri', this)">Fri Dec 18</button>
+    <button class="tab-btn" data-filter="sat" onclick="setFilter('sat', this)">Sat Dec 19</button>
+    <button class="tab-btn" data-filter="ledger" onclick="setFilter('ledger', this)">Tasting Ledger</button>
+  </div>
+</header>
 
-  <!-- MAIN CONTENT -->
-  <main id="main-content"></main>
+<main id="app-content"></main>
 
-  <!-- PERSISTENT BOTTOM DATE & SECTION BAR -->
-  <nav class="bottom-dock" id="bottom-dock" aria-label="Bottom Date and Section Navigation">
-    <div class="dock-tabs">
-      <button class="dock-tab active" id="dock-thu" type="button" onclick="selectDay('thu')">
-        <span>Dec 17</span>
-        <span class="dock-sub">Thu • Lou</span>
-      </button>
-      <button class="dock-tab" id="dock-fri" type="button" onclick="selectDay('fri')">
-        <span>Dec 18</span>
-        <span class="dock-sub">Fri • Bard</span>
-      </button>
-      <button class="dock-tab" id="dock-sat" type="button" onclick="selectDay('sat')">
-        <span>Dec 19</span>
-        <span class="dock-sub">Sat • Out</span>
-      </button>
-      <button class="dock-tab" id="dock-ideas" type="button" onclick="selectSection('ideas')">
-        <span>Ideas</span>
-        <span class="dock-sub">AM &amp; Tips</span>
-      </button>
-      <button class="dock-tab" id="dock-ledger" type="button" onclick="selectSection('ledger')">
-        <span>Ledger</span>
-        <span class="dock-sub">Scores</span>
-      </button>
-    </div>
-  </nav>
+<div id="toast">Copied to clipboard</div>
 
-  <div class="toast" id="toast"></div>
+<script>
+const PASSCODE = "BB";
+const STORAGE_KEY = "bourbon_trail_2026_john_andy_v1";
 
-  <script>
-    const TARGET_MONTH = "12";
-    const TARGET_DAY = "17";
-    const STORAGE_KEY = "bourbon_trip_2026_andy_john_v8";
-    const FONT_LEVELS = [
-      { scale: 1.0, label: "100%" },
-      { scale: 1.15, label: "115%" },
-      { scale: 1.3, label: "130%" },
-      { scale: 1.45, label: "145%" }
-    ];
+const ITINERARY = [
+  {
+    id: "depart-indy",
+    day: "thu",
+    dayLabel: "Thursday, Dec 17 — Arrival & NuLu / Whiskey Row",
+    time: "1:30 PM EST",
+    drive: "Start in Indianapolis",
+    title: "Depart Indianapolis",
+    address: "Indianapolis, IN",
+    confirmation: "N/A — Road Trip Departure",
+    cutoff: "N/A",
+    notes: "Allow ~1 hr 50 min via I-65 S to reach East Market St in Louisville ahead of your 3:20 PM arrival window.",
+    linkLabel: "",
+    linkUrl: "",
+    tasting: false
+  },
+  {
+    id: "whistlepig",
+    day: "thu",
+    dayLabel: "Thursday, Dec 17 — Arrival & NuLu / Whiskey Row",
+    time: "3:30 PM EST (Arrive 3:20 PM)",
+    drive: "~1 hr 50 min from Indy",
+    title: "The WhistlePig Vault — Bank Lobby Bar",
+    address: "403 East Market Street, Louisville, KY 40202",
+    confirmation: "TOCK-R-J54J7BXI (Party of 2)",
+    cutoff: "Cancel anytime prior; 24-hr notice requested (Wed, Dec 16 at 3:30 PM EST)",
+    notes: "75-minute full bar service. Bring valid 21+ ID. Onsite parking available along west side of building adjacent to Preston St.",
+    linkLabel: "WhistlePig Vault Menu",
+    linkUrl: "https://vault.whistlepigwhiskey.com/",
+    tasting: true,
+    notables: [
+      "The Boss Hog XI / Single Barrel Vault Exclusives",
+      "WhistlePig 15 Year & 18 Year Double Malt Rye",
+      "Vault Signature Smoked Maple Old Fashioned"
+    ]
+  },
+  {
+    id: "airbnb-checkin",
+    day: "thu",
+    dayLabel: "Thursday, Dec 17 — Arrival & NuLu / Whiskey Row",
+    time: "After 4:00 PM EST",
+    drive: "5 min drive (1.1 mi) from Vault",
+    title: "Airbnb Check-In: Steps to Whiskey Row (3BR Loft)",
+    address: "140 W Washington St, Louisville, KY 40202",
+    confirmation: "HMHWKYHEPK • Host: Madison (+1 234-264-0278)",
+    cutoff: "Standard Airbnb Host Policy (Check-in Dec 17, Checkout Dec 19 by 10:00 AM EST)",
+    notes: "Home base for John & Andy. Located 1 block off Whiskey Row; convenient drop-off between tastings.",
+    linkLabel: "Open Airbnb Itinerary",
+    linkUrl: "https://www.airbnb.com/trips/v1/reservation-details/ro/RESERVATION2_CHECKIN/HMHWKYHEPK",
+    tasting: false
+  },
+  {
+    id: "louisville-rickhouse",
+    day: "thu",
+    dayLabel: "Thursday, Dec 17 — Arrival & NuLu / Whiskey Row",
+    time: "5:00 PM – 5:45 PM EST (Arrive 4:50 PM)",
+    drive: "6 min drive (1.4 mi) from Loft",
+    title: "Louisville Rickhouse — Premium Tasting",
+    address: "717 E Market St, Louisville, KY 40202",
+    confirmation: "053922 (Purchase ID: 6b1ada10d291d6f6e502891e • Paid $141.10 w/ 2 Glencairns)",
+    cutoff: "100% refund passed (48h); 50% refund until Wed, Dec 16 at 5:00 PM EST; non-refundable <24h",
+    notes: "45-minute guided tasting. Valid government-issued photo ID required.",
+    linkLabel: "Louisville Rickhouse",
+    linkUrl: "https://www.louisvillerickhouse.com/",
+    tasting: true,
+    notables: [
+      "Single Barrel Cask Strength Bourbon Selections",
+      "Double-Oaked & Finished Small Batch Picks",
+      "Take-home commemorative Glencairn glasses included"
+    ]
+  },
+  {
+    id: "michters",
+    day: "thu",
+    dayLabel: "Thursday, Dec 17 — Arrival & NuLu / Whiskey Row",
+    time: "6:30 PM EST",
+    drive: "7 min drive (1.6 mi) from Rickhouse",
+    title: "Michter’s The Bar at Fort Nelson",
+    address: "801 W Main St, Louisville, KY 40202",
+    confirmation: "Resy Table for 2 • +1 502-389-4290",
+    cutoff: "Cancel before Wed, Dec 16 at 6:00 PM EST ($15/guest + tax fee after)",
+    notes: "Walking distance (~0.6 mi / 12 min) back to 140 W Washington St Loft after drinks.",
+    linkLabel: "Michter's Fort Nelson",
+    linkUrl: "https://michters.com/fortnelson/",
+    tasting: true,
+    notables: [
+      "Michter's 10 Year Single Barrel Bourbon & 10 Year Rye",
+      "Michter's Barrel Strength Rye / Toasted Barrel Finish",
+      "Bomberger's Declaration & Shenk's Homestead",
+      "Fort Nelson Classic Whiskey Sour (egg white)"
+    ]
+  },
+  {
+    id: "bardstown-bourbon",
+    day: "fri",
+    dayLabel: "Friday, Dec 18 — Bardstown & Whiskey Row",
+    time: "10:00 AM EST Tour • 11:30 AM EST Lunch",
+    drive: "~50 min drive (41 mi) from Louisville Loft",
+    title: "Bardstown Bourbon Company — VIP Tour & Lunch",
+    address: "1500 Parkway Dr, Bardstown, KY 40004",
+    confirmation: "VIP Hosted for Andrew Strawbridge & John April (via Jennifer Reda & Elizabeth Fox)",
+    cutoff: "Direct VIP Host Arrangement — notify Elizabeth Fox (efox@loftedspirits.com) for changes",
+    notes: "Depart 140 W Washington St by ~9:00 AM EST for the 10:00 AM VIP tour, followed by 11:30 AM lunch at The Kitchen & Bar.",
+    linkLabel: "Bardstown Bourbon Co.",
+    linkUrl: "https://www.bardstownbourbon.com/",
+    tasting: true,
+    notables: [
+      "Discovery Series (latest blends)",
+      "Origin Series Bottled-in-Bond & High Rye Bourbon",
+      "Collaborative & Distillery-Exclusive Single Barrels"
+    ]
+  },
+  {
+    id: "willett",
+    day: "fri",
+    dayLabel: "Friday, Dec 18 — Bardstown & Whiskey Row",
+    time: "2:00 PM EST",
+    drive: "11 min drive (5.8 mi) from Bardstown Bourbon Co.",
+    title: "The Bar at Willett",
+    address: "1869 Loretto Rd, Bardstown, KY 40004",
+    confirmation: "Resy Dining Room for 2 • +1 502-507-9396",
+    cutoff: "Cancel before Fri, Dec 18 at 1:00 PM EST ($20/guest + tax fee after; 15-min hold)",
+    notes: "Allow ~55 min drive back north to Louisville after Willett to make your 3:50 PM Pursuit Spirits check-in.",
+    linkLabel: "The Bar at Willett",
+    linkUrl: "http://www.thebaratwillett.com",
+    tasting: true,
+    notables: [
+      "Willett Family Estate Bottled Single Barrel Bourbon (Purple Top)",
+      "Willett Family Estate Bottled Single Barrel Rye (Green Top)",
+      "Johnny Drum Private Stock & Noah's Mill",
+      "Willett Egg Salad Sandwich / Small Plates"
+    ]
+  },
+  {
+    id: "pursuit-spirits",
+    day: "fri",
+    dayLabel: "Friday, Dec 18 — Bardstown & Whiskey Row",
+    time: "4:00 PM – 5:30 PM EST (Arrive 3:50 PM)",
+    drive: "~55 min drive (42 mi) from Willett",
+    title: "Pursuit Spirits — The Whole Shebang!",
+    address: "722 W Main St, Suite 100, Louisville, KY 40202",
+    confirmation: "Booking ID: FCXN-101226 (2 Guests • Paid $328.50)",
+    cutoff: "Refunds available until Wed, Dec 16 at 4:00 PM EST (48 hours prior)",
+    notes: "Tasting + Barrel Pick + Fill Your Own Bottle. Sign waiver before arrival. Basement cocktail lounge Trial + Error downstairs; 8-min walk to Loft.",
+    linkLabel: "Complete Guest Waiver",
+    linkUrl: "https://pursuitspirits.checkfront.com/reserve/guests/?id=FCXN-101226&CFX=c609c8ca921f4c72d5c1bc42e61945ddfe64af623d9dea92c41356797490f7ed&",
+    tasting: true,
+    notables: [
+      "Pursuit United Single Barrel Bourbon & Rye",
+      "Mellwood Legacy Collection / Barrel Pick Selection",
+      "Hand-filled distillery bottle + Trial + Error cocktails"
+    ]
+  },
+  {
+    id: "airbnb-checkout",
+    day: "sat",
+    dayLabel: "Saturday, Dec 19 — Checkout & Return to Indy",
+    time: "By 10:00 AM EST",
+    drive: "~1 hr 50 min back to Indianapolis",
+    title: "Airbnb Checkout: Steps to Whiskey Row (3BR Loft)",
+    address: "140 W Washington St, Louisville, KY 40202",
+    confirmation: "HMHWKYHEPK • Host: Madison (+1 234-264-0278)",
+    cutoff: "Checkout strictly by 10:00 AM EST",
+    notes: "Pack bottles securely in trunk before heading back north on I-65 N to Indianapolis.",
+    linkLabel: "Open Airbnb Itinerary",
+    linkUrl: "https://www.airbnb.com/trips/v1/reservation-details/ro/RESERVATION2_CHECKIN/HMHWKYHEPK",
+    tasting: false
+  }
+];
 
-    function getStopSvg(kind) {
-      const icons = {
-        vault: `<svg class="card-art-svg" viewBox="0 0 48 48" fill="none">
-          <circle cx="24" cy="24" r="18" stroke="#f6b25e" stroke-width="2.5"/>
-          <circle cx="24" cy="24" r="7" stroke="#e08a2e" stroke-width="2.5"/>
-          <path d="M24 6v6M24 36v6M6 24h6M36 24h6" stroke="#edd08d" stroke-width="2" stroke-linecap="round"/>
-        </svg>`,
-        loft: `<svg class="card-art-svg" viewBox="0 0 48 48" fill="none">
-          <path d="M10 40V16l14-8 14 8v24H10z" stroke="#f6b25e" stroke-width="2.5" stroke-linejoin="round"/>
-          <rect x="17" y="21" width="5" height="6" rx="1" fill="#e08a2e"/>
-          <rect x="26" y="21" width="5" height="6" rx="1" fill="#e08a2e"/>
-          <path d="M20 40v-9h8v9" stroke="#edd08d" stroke-width="2.2"/>
-        </svg>`,
-        rickhouse: `<svg class="card-art-svg" viewBox="0 0 48 48" fill="none">
-          <ellipse cx="24" cy="24" rx="12" ry="16" stroke="#f6b25e" stroke-width="2.5"/>
-          <path d="M13 17h22M12 24h24M13 31h22" stroke="#e08a2e" stroke-width="2.2"/>
-          <circle cx="24" cy="24" r="2.5" fill="#edd08d"/>
-        </svg>`,
-        michters: `<svg class="card-art-svg" viewBox="0 0 48 48" fill="none">
-          <path d="M12 40V18c0-6.6 5.4-12 12-12s12 5.4 12 12v22H12z" stroke="#f6b25e" stroke-width="2.5"/>
-          <path d="M18 40V24a6 6 0 0112 0v16" stroke="#e08a2e" stroke-width="2.2"/>
-          <path d="M9 40h30" stroke="#edd08d" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>`,
-        bardstown: `<svg class="card-art-svg" viewBox="0 0 48 48" fill="none">
-          <path d="M14 38h20l-2-12H16l-2 12z" stroke="#f6b25e" stroke-width="2.5" stroke-linejoin="round"/>
-          <path d="M18 26c0-5 2-8 6-12 4 4 6 7 6 12" stroke="#e08a2e" stroke-width="2.3"/>
-          <circle cx="24" cy="11" r="2.5" fill="#edd08d"/>
-        </svg>`,
-        willett: `<svg class="card-art-svg" viewBox="0 0 48 48" fill="none">
-          <circle cx="24" cy="29" r="10" stroke="#f6b25e" stroke-width="2.5"/>
-          <path d="M21 19v-7h6v7M27 14h6l4 4" stroke="#e08a2e" stroke-width="2.3" stroke-linecap="round"/>
-        </svg>`,
-        pursuit: `<svg class="card-art-svg" viewBox="0 0 48 48" fill="none">
-          <path d="M17 11h14l-2 9 4 18H15l4-18-2-9z" stroke="#f6b25e" stroke-width="2.5" stroke-linejoin="round"/>
-          <path d="M16 26h16" stroke="#e08a2e" stroke-width="2.2"/>
-          <circle cx="24" cy="32" r="2.5" fill="#edd08d"/>
-        </svg>`,
-        checkout: `<svg class="card-art-svg" viewBox="0 0 48 48" fill="none">
-          <path d="M10 28l6-9h16l6 9v10H10V28z" stroke="#f6b25e" stroke-width="2.5" stroke-linejoin="round"/>
-          <circle cx="16" cy="32" r="2.5" fill="#edd08d"/>
-          <circle cx="32" cy="32" r="2.5" fill="#edd08d"/>
-        </svg>`
-      };
-      return icons[kind] || icons.vault;
+let currentFilter = "all";
+let savedLogs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+function checkPasscode() {
+  const val = document.getElementById("passcode-input").value.trim().toUpperCase();
+  if (val === PASSCODE) {
+    sessionStorage.setItem("bt26_unlocked", "1");
+    document.getElementById("lock-screen").classList.add("hidden");
+    document.getElementById("lock-error").textContent = "";
+  } else {
+    document.getElementById("lock-error").textContent = "Incorrect passcode";
+  }
+}
+
+function lockApp() {
+  sessionStorage.removeItem("bt26_unlocked");
+  document.getElementById("passcode-input").value = "";
+  document.getElementById("lock-screen").classList.remove("hidden");
+}
+
+document.getElementById("passcode-input").addEventListener("keyup", (e) => {
+  if (e.key === "Enter") checkPasscode();
+});
+
+if (sessionStorage.getItem("bt26_unlocked") === "1") {
+  document.getElementById("lock-screen").classList.add("hidden");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function copyAddress(addr) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(addr).then(() => showToast("Copied: " + addr));
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = addr;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast("Copied: " + addr);
+  }
+}
+
+function sendToTesla(title, addr) {
+  const mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr);
+  if (navigator.share) {
+    navigator.share({
+      title: title,
+      text: addr,
+      url: mapsUrl
+    }).catch(() => {});
+  } else {
+    copyAddress(addr);
+    showToast("Address copied — paste in Tesla app");
+  }
+}
+
+function wazeUrl(addr) {
+  return "https://waze.com/ul?q=" + encodeURIComponent(addr) + "&navigate=yes";
+}
+
+function updateLog(id, field, value) {
+  if (!savedLogs[id]) savedLogs[id] = { pours: "", rating: "8.5", notes: "" };
+  savedLogs[id][field] = value;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(savedLogs));
+  if (field === "rating") {
+    const badge = document.getElementById("score-" + id);
+    if (badge) badge.textContent = Number(value).toFixed(1) + " / 10";
+  }
+}
+
+function setFilter(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  render();
+}
+
+function render() {
+  const container = document.getElementById("app-content");
+  if (currentFilter === "ledger") {
+    renderLedger(container);
+    return;
+  }
+
+  const items = currentFilter === "all"
+    ? ITINERARY
+    : ITINERARY.filter(i => i.day === currentFilter);
+
+  let html = "";
+  let lastDayLabel = "";
+
+  items.forEach(item => {
+    if (item.dayLabel !== lastDayLabel) {
+      lastDayLabel = item.dayLabel;
+      html += `<div class="day-header"><h2>${item.dayLabel}</h2></div>`;
     }
 
-    const STOPS = [
-      {
-        id: "whistlepig",
-        art: "vault",
-        chipLabel: "Thu 3:30p WhistlePig",
-        day: "Thu, Dec 17",
-        dayKey: "thu",
-        time: "3:30 PM – 4:45 PM EST",
-        title: "The WhistlePig Vault — Bank Lobby Bar",
-        subtitle: "Andy & John • Full Bar Service (up to 75 min)",
-        famousFor: "Set inside a historic bank lobby vault on Market St, famous for ultra-aged single-barrel rye releases, Boss Hog allocations, and bold cask-strength rye pours.",
-        status: "Confirmed",
-        statusClass: "status-confirmed",
-        confirmation: "TOCK-R-J54J7BXI",
-        arrival: "Depart Indy 1:30 PM EST • Arrive 3:20 PM EST • 21+ ID",
-        address: "403 E Market St, Louisville, KY 40202",
-        lat: 38.2537,
-        lng: -85.7463,
-        cancellation: "Cancel anytime before reservation; 24+ hrs notice requested (Wed, Dec 16 by 3:30 PM EST).",
-        transit: "~1 hr 50 min from Indy via I-65 S. Parking along west side of building by Preston St.",
-        bookingLabel: "Open Tock",
-        bookingUrl: "https://www.exploretock.com/",
-        phone: "",
-        contactText: "thevault@whistlepigrye.com",
-        hasTasting: true,
-        pours: [
-          "The Boss Hog Single Barrel Rye",
-          "WhistlePig 15 Year Vermont Oak Rye",
-          "WhistlePig 18 Year Double Malt Rye",
-          "Vault Single Barrel Picks & Rye Old Fashioned"
-        ]
-      },
-      {
-        id: "airbnb",
-        art: "loft",
-        chipLabel: "Thu 4:00p Loft #504",
-        day: "Thu, Dec 17",
-        dayKey: "thu",
-        time: "Check-In After 4:00 PM EST",
-        title: "Historic Loft — 140 W Washington St #504",
-        subtitle: "Andy & John • Host: Madison",
-        famousFor: "Walkable downtown Louisville base steps from Whiskey Row and Main/Market St bars, giving you an easy drop-off spot before evening pours.",
-        status: "Confirmed",
-        statusClass: "status-checkin",
-        confirmation: "HMHWKYHEPK",
-        arrival: "Checkout Sat, Dec 19 by 10:00 AM EST • 2 Guests",
-        address: "140 W Washington St #504, Louisville, KY 40202",
-        lat: 38.2571,
-        lng: -85.7533,
-        cancellation: "Free cancellation before Sat, Dec 12 at 4:00 PM EST; partial refund before Dec 17 at 4:00 PM EST.",
-        transit: "4 min drive (0.6 mi) from WhistlePig Vault; 5 min drive (1.1 mi) to Louisville Rickhouse.",
-        bookingLabel: "Airbnb Booking",
-        bookingUrl: "https://www.airbnb.com/trips/v1/reservation-details/ro/RESERVATION2_CHECKIN/HMHWKYHEPK",
-        phone: "+12342640278",
-        phoneDisplay: "+1 234-264-0278",
-        hasTasting: false,
-        pours: []
-      },
-      {
-        id: "rickhouse",
-        art: "rickhouse",
-        chipLabel: "Thu 5:00p Rickhouse",
-        day: "Thu, Dec 17",
-        dayKey: "thu",
-        time: "5:00 PM – 5:45 PM EST",
-        title: "Louisville Rickhouse Whiskey Co — Premium Tasting",
-        subtitle: "Andy & John • Paid ($141.10 incl. 2 Glencairns)",
-        famousFor: "Known for intimate, small-group single-barrel and bonded bourbon/whiskey tastings in NuLu with take-home Glencairn glassware.",
-        status: "Confirmed",
-        statusClass: "status-confirmed",
-        confirmation: "053922",
-        arrival: "Arrive 4:50 PM EST • Bring Driver's License (21+)",
-        address: "717 E Market St, Louisville, KY 40202",
-        lat: 38.2533,
-        lng: -85.7398,
-        cancellation: "Full refund 48+ hrs prior (Tue, Dec 15 by 5:00 PM EST); 50% refund 24–48 hrs prior.",
-        transit: "5 min drive (1.1 mi) east from 140 W Washington St #504 into NuLu.",
-        bookingLabel: "Xola Ticket",
-        bookingUrl: "https://traveler.xola.app/purchases/6b1ada10d291d6f6e502891e",
-        phone: "+16156690083",
-        phoneDisplay: "+1 615-669-0083",
-        hasTasting: true,
-        pours: [
-          "Bonded Rickhouse Cask Strength Bourbon",
-          "Rare 'Sister Barrel' Release Flight",
-          "High-Rye Straight Bourbon (Unfiltered)"
-        ]
-      },
-      {
-        id: "michters",
-        art: "michters",
-        chipLabel: "Thu 6:30p Michter's",
-        day: "Thu, Dec 17",
-        dayKey: "thu",
-        time: "6:30 PM – 8:00 PM EST",
-        title: "Michter’s The Bar at Fort Nelson",
-        subtitle: "Andy & John • Table via Resy",
-        famousFor: "Housed in a landmark 1890s cast-iron building on Whiskey Row, famous for 10-Year single barrels, toasted-barrel releases, Shenk's, and Bomberger's.",
-        status: "Confirmed",
-        statusClass: "status-confirmed",
-        confirmation: "Resy Confirmed (Dec 17, 6:30 PM EST)",
-        arrival: "Table for 2 (Andy & John) • Whiskey Row",
-        address: "801 W Main St, Louisville, KY 40202",
-        lat: 38.2569,
-        lng: -85.7634,
-        cancellation: "Free cancellation before Wed, Dec 16 at 6:00 PM EST ($15.00 + tax per guest after).",
-        transit: "7 min drive (1.6 mi) west from Louisville Rickhouse; 11 min walk (0.6 mi) back to 140 W Washington St #504.",
-        bookingLabel: "Open Resy",
-        bookingUrl: "https://resy.com/",
-        phone: "+15023894290",
-        phoneDisplay: "+1 502-389-4290",
-        hasTasting: true,
-        pours: [
-          "Michter's 10 Year Single Barrel Bourbon",
-          "Michter's 10 Year Single Barrel Rye",
-          "Toasted Barrel Rye / Bourbon & Bomberger's"
-        ]
-      },
-      {
-        id: "bardstown",
-        art: "bardstown",
-        chipLabel: "Fri 10:00a Bardstown",
-        day: "Fri, Dec 18",
-        dayKey: "fri",
-        time: "10:00 AM – 1:00 PM EST",
-        title: "Bardstown Bourbon Company — VIP Tour & Lunch",
-        subtitle: "Andy & John • Hosted via Elizabeth Fox",
-        famousFor: "Celebrated for modern, high-tech distilling, Discovery & Origin series blends, creative cask finishes, and an acclaimed on-site culinary program.",
-        status: "Slot Confirmed (Details Pending)",
-        statusClass: "status-pending",
-        confirmation: "VIP Booking via Elizabeth Fox",
-        arrival: "10:00 AM EST VIP Tour • 12:00 PM EST Bardstown Tour & Lunch",
-        address: "1500 Parkway Dr, Bardstown, KY 40004",
-        lat: 37.8266,
-        lng: -85.4892,
-        cancellation: "VIP hosted arrangement — contact Elizabeth Fox (502-373-1323) for schedule details.",
-        transit: "Depart Louisville loft ~8:45 AM EST (~50–55 min south via I-65 S & KY-245 E).",
-        bookingLabel: "Email Elizabeth",
-        bookingUrl: "mailto:efox@loftedspirits.com",
-        phone: "+15023731323",
-        phoneDisplay: "+1 502-373-1323",
-        hasTasting: true,
-        pours: [
-          "Discovery Series Bourbon & Rye Blends",
-          "Collaborative Cask Finish Series",
-          "Origin Series High-Rye & Bottled-in-Bond"
-        ]
-      },
-      {
-        id: "willett",
-        art: "willett",
-        chipLabel: "Fri 2:00p Willett",
-        day: "Fri, Dec 18",
-        dayKey: "fri",
-        time: "2:00 PM – 3:00 PM EST",
-        title: "The Bar at Willett",
-        subtitle: "Andy & John • Dining Room via Resy",
-        famousFor: "Famous for its unmistakable pot-still bottle silhouette, iconic Purple Top bourbons and Green Top single-barrel ryes, and warm Bardstown hospitality.",
-        status: "Confirmed",
-        statusClass: "status-confirmed",
-        confirmation: "Resy Confirmed (Dec 18, 2:00 PM EST)",
-        arrival: "15-min grace period • Allow 50 min drive back to Louisville after",
-        address: "1869 Loretto Rd, Bardstown, KY 40004",
-        lat: 37.7834,
-        lng: -85.4651,
-        cancellation: "Free cancellation before Fri, Dec 18 at 1:00 PM EST ($20.00 + tax per guest after).",
-        transit: "9 min drive (4.6 mi) south from Bardstown Bourbon Co; ~50 min north to Pursuit Spirits (leave by 3:00 PM EST).",
-        bookingLabel: "Open Resy",
-        bookingUrl: "https://resy.com/",
-        phone: "+15025079396",
-        phoneDisplay: "+1 502-507-9396",
-        hasTasting: true,
-        pours: [
-          "Willett Family Estate Single Barrel Bourbon (Purple Top)",
-          "Willett Family Estate Single Barrel Rye (Green Top)",
-          "Johnny Drum Private Stock & Noah's Mill"
-        ]
-      },
-      {
-        id: "pursuit",
-        art: "pursuit",
-        chipLabel: "Fri 4:00p Pursuit",
-        day: "Fri, Dec 18",
-        dayKey: "fri",
-        time: "4:00 PM – 5:30 PM EST",
-        title: "Pursuit Spirits — The Whole Shebang!",
-        subtitle: "Andy & John • Tasting + Barrel Pick + Fill Bottle ($328.50)",
-        famousFor: "Born from the Bourbon Pursuit podcast, famous for blending/barrel-pick craft, fill-your-own-bottle experiences, and the Trial + Error speakeasy downstairs.",
-        status: "Confirmed",
-        statusClass: "status-confirmed",
-        confirmation: "FCXN-101226",
-        arrival: "Arrive 3:50 PM EST • Sign waiver ahead • Trial + Error option after",
-        address: "722 W Main St, Suite 100, Louisville, KY 40202",
-        lat: 38.2564,
-        lng: -85.7623,
-        cancellation: "Full refund until 48 hrs before start (Wed, Dec 16 at 4:00 PM EST).",
-        transit: "50 min drive north from Willett (42 mi via US-31E N / I-65 N); 7 min walk to 140 W Washington St #504.",
-        bookingLabel: "Checkfront Ticket",
-        bookingUrl: "https://pursuitspirits.checkfront.com/reserve/booking/FCXN-101226",
-        phone: "",
-        contactText: "visit@pursuitspirits.com",
-        hasTasting: true,
-        pours: [
-          "Pursuit United Private Select (Fill Your Own Bottle)",
-          "Pursuit United Oak Collection (Toasted / French Revere)",
-          "Cask-Finished Rye & Trial + Error Nightcap"
-        ]
-      },
-      {
-        id: "checkout",
-        art: "checkout",
-        chipLabel: "Sat 10:00a Checkout",
-        day: "Sat, Dec 19",
-        dayKey: "sat",
-        time: "By 10:00 AM EST",
-        title: "Loft Checkout & Return to Indy",
-        subtitle: "140 W Washington St #504 • Andy & John",
-        famousFor: "Wrap up your Whiskey Row stay with morning coffee or bottle browsing along Main/Market St before heading north on I-65 to Indianapolis.",
-        status: "Checkout",
-        statusClass: "status-checkin",
-        confirmation: "HMHWKYHEPK",
-        arrival: "Checkout by 10:00 AM EST • ~1 hr 50 min drive to Indy",
-        address: "140 W Washington St #504, Louisville, KY 40202",
-        lat: 38.2571,
-        lng: -85.7533,
-        cancellation: "Standard checkout by 10:00 AM EST.",
-        transit: "~1 hr 50 min drive north via I-65 N back to Indianapolis.",
-        bookingLabel: "Airbnb Booking",
-        bookingUrl: "https://www.airbnb.com/trips/v1/reservation-details/ro/RESERVATION2_CHECKIN/HMHWKYHEPK",
-        phone: "+12342640278",
-        phoneDisplay: "+1 234-264-0278",
-        hasTasting: false,
-        pours: []
-      }
-    ];
+    const log = savedLogs[item.id] || { pours: "", rating: "8.5", notes: "" };
 
-    let currentView = "front"; // "front" | "day" | "ideas" | "ledger"
-    let activeDay = "all";
+    html += `
+      <div class="card">
+        <div class="card-top">
+          <span class="time-pill">${item.time}</span>
+          <span class="drive-badge">${item.drive}</span>
+        </div>
+        <div class="venue-name">${item.title}</div>
+        <div class="venue-address">${item.address}</div>
 
-    function defaultState() {
-      return {
-        fontIdx: 1, // 115%
-        checkins: {},
-        ratings: {},
-        bottles: {},
-        notes: {}
-      };
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return { ...defaultState(), ...JSON.parse(raw) };
-      } catch (e) {}
-      return defaultState();
-    }
-
-    let state = loadState();
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-    }
-
-    function applyFontLevel(notify = false) {
-      const item = FONT_LEVELS[state.fontIdx % FONT_LEVELS.length];
-      document.documentElement.style.setProperty("--font-scale", item.scale);
-      document.body.classList.toggle("large-text", item.scale >= 1.3);
-      const btn = document.getElementById("aa-btn");
-      if (btn) btn.textContent = `Aa ${item.label}`;
-      requestAnimationFrame(updateDockOffset);
-      if (notify) toast(`Text size: ${item.label}`);
-    }
-
-    function cycleFontSize() {
-      state.fontIdx = (state.fontIdx + 1) % FONT_LEVELS.length;
-      saveState();
-      applyFontLevel(true);
-    }
-
-    function updateDockOffset() {
-      const dock = document.getElementById("bottom-dock");
-      if (!dock) return;
-      document.documentElement.style.setProperty("--dock-offset", `${dock.offsetHeight || 86}px`);
-    }
-
-    window.addEventListener("resize", updateDockOffset);
-
-    function toast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2500);
-    }
-
-    // =========================================================
-    // CALENDAR MM / DD ENTRY (12 / 17, NO SLASH IN ENTRY TEXT)
-    // =========================================================
-    const mmInput = document.getElementById("mm-input");
-    const ddInput = document.getElementById("dd-input");
-    const lockErr = document.getElementById("lock-error");
-
-    function syncDateSlotStyles() {
-      mmInput.classList.toggle("filled", mmInput.value.length > 0);
-      ddInput.classList.toggle("filled", ddInput.value.length > 0);
-    }
-
-    function checkDateUnlock() {
-      syncDateSlotStyles();
-      if (mmInput.value.length === 2 && ddInput.value.length === 2) {
-        if (mmInput.value === TARGET_MONTH && ddInput.value === TARGET_DAY) {
-          sessionStorage.setItem("bourbon_26_unlocked", "1");
-          document.getElementById("lock-screen").classList.add("hidden");
-          lockErr.textContent = "";
-          currentView = "front";
-          activeDay = "all";
-          render();
-          updateDockOffset();
-        } else {
-          lockErr.textContent = "Not quite — check the hint above";
-          setTimeout(() => {
-            clearDateEntry();
-          }, 550);
-        }
-      }
-    }
-
-    function pressDigit(digit) {
-      lockErr.textContent = "";
-      if (mmInput.value.length < 2) {
-        mmInput.value += digit;
-        if (mmInput.value.length === 2) ddInput.focus();
-      } else if (ddInput.value.length < 2) {
-        ddInput.value += digit;
-      }
-      checkDateUnlock();
-    }
-
-    function clearDateEntry() {
-      mmInput.value = "";
-      ddInput.value = "";
-      lockErr.textContent = "";
-      syncDateSlotStyles();
-      mmInput.focus();
-    }
-
-    function backspaceDateEntry() {
-      lockErr.textContent = "";
-      if (ddInput.value.length > 0) {
-        ddInput.value = ddInput.value.slice(0, -1);
-        ddInput.focus();
-      } else if (mmInput.value.length > 0) {
-        mmInput.value = mmInput.value.slice(0, -1);
-        mmInput.focus();
-      }
-      syncDateSlotStyles();
-    }
-
-    mmInput.addEventListener("input", () => {
-      lockErr.textContent = "";
-      mmInput.value = mmInput.value.replace(/\D/g, "").slice(0, 2);
-      if (mmInput.value.length === 2) ddInput.focus();
-      checkDateUnlock();
-    });
-
-    ddInput.addEventListener("input", () => {
-      lockErr.textContent = "";
-      ddInput.value = ddInput.value.replace(/\D/g, "").slice(0, 2);
-      checkDateUnlock();
-    });
-
-    ddInput.addEventListener("keydown", (e) => {
-      if (e.key === "Backspace" && ddInput.value.length === 0) {
-        mmInput.focus();
-      }
-    });
-
-    function handlePasteDate(e) {
-      const pasted = (e.clipboardData || window.clipboardData)?.getData("text") || "";
-      const digits = pasted.replace(/\D/g, "").slice(0, 4);
-      if (!digits) return;
-      e.preventDefault();
-      mmInput.value = digits.slice(0, 2);
-      ddInput.value = digits.slice(2, 4);
-      if (ddInput.value.length === 2) ddInput.focus();
-      else mmInput.focus();
-      checkDateUnlock();
-    }
-    mmInput.addEventListener("paste", handlePasteDate);
-    ddInput.addEventListener("paste", handlePasteDate);
-
-    function lockApp() {
-      sessionStorage.removeItem("bourbon_26_unlocked");
-      clearDateEntry();
-      document.getElementById("lock-screen").classList.remove("hidden");
-    }
-
-    if (sessionStorage.getItem("bourbon_26_unlocked") === "1") {
-      document.getElementById("lock-screen").classList.add("hidden");
-    }
-
-    // =========================================================
-    // NAVIGATION & TRIP ACTIONS
-    // =========================================================
-    function sendToTesla(id) {
-      const stop = STOPS.find(s => s.id === id);
-      if (!stop) return;
-      const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.address)}`;
-      if (navigator.share) {
-        navigator.share({ title: stop.title, text: `${stop.title} — ${stop.address}`, url }).catch(() => {});
-      } else {
-        navigator.clipboard?.writeText(stop.address);
-        toast("Copied address for Tesla navigation");
-        window.open(url, "_blank");
-      }
-    }
-
-    function buildWazeUrl(stop) {
-      const params = new URLSearchParams({
-        q: stop.address,
-        navigate: "yes"
-      });
-      if (stop.lat && stop.lng) {
-        params.set("ll", `${stop.lat},${stop.lng}`);
-      }
-      return `https://waze.com/ul?${params.toString()}`;
-    }
-
-    function copyText(txt) {
-      navigator.clipboard?.writeText(txt);
-      toast(`Copied: ${txt}`);
-    }
-
-    function toggleCheckin(id) {
-      state.checkins[id] = !state.checkins[id];
-      saveState();
-      render();
-      toast(state.checkins[id] ? "Checked in" : "Check-in removed");
-    }
-
-    function setRating(id, who, val) {
-      if (!state.ratings[id]) state.ratings[id] = { andy: 8.5, john: 8.5 };
-      state.ratings[id][who] = parseFloat(val);
-      saveState();
-      const label = document.getElementById(`val-${id}-${who}`);
-      if (label) label.textContent = `${parseFloat(val).toFixed(1)} / 10`;
-    }
-
-    function setBottles(id, val) {
-      state.bottles[id] = val;
-      saveState();
-    }
-
-    function setNotes(id, val) {
-      state.notes[id] = val;
-      saveState();
-    }
-
-    function exportNotes() {
-      const out = ["BOURBON '26 (DEC 17–19, 2026) — ANDY & JOHN\n"];
-      STOPS.forEach(s => {
-        const r = state.ratings[s.id] || { andy: "-", john: "-" };
-        out.push(`${s.day} | ${s.time} — ${s.title}`);
-        out.push(`Ref: ${s.confirmation} | Address: ${s.address}`);
-        if (s.phoneDisplay) out.push(`Phone: ${s.phoneDisplay}`);
-        if (s.hasTasting) {
-          out.push(`Andy: ${r.andy}/10 | John: ${r.john}/10`);
-          if (state.bottles[s.id]) out.push(`Bottles: ${state.bottles[s.id]}`);
-          if (state.notes[s.id]) out.push(`Notes: ${state.notes[s.id]}`);
-        }
-        out.push("---");
-      });
-      const blob = new Blob([out.join("\n")], { type: "text/plain" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "bourbon-2026-andy-john.txt";
-      a.click();
-      toast("Exported notes");
-    }
-
-    function selectDay(dayKey) {
-      currentView = "day";
-      activeDay = dayKey;
-      render();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function selectSection(sec) {
-      currentView = sec;
-      render();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function jumpToStop(id) {
-      const stop = STOPS.find(s => s.id === id);
-      if (!stop) return;
-      currentView = "day";
-      activeDay = stop.dayKey;
-      render();
-      setTimeout(() => {
-        document.getElementById(`card-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 60);
-    }
-
-    function renderTopStrip() {
-      const strip = document.getElementById("stop-strip");
-      strip.innerHTML = STOPS.map(s => `
-        <button class="stop-chip ${currentView === 'day' && activeDay === s.dayKey ? 'active' : ''}"
-          type="button" onclick="jumpToStop('${s.id}')">${s.chipLabel}</button>
-      `).join("");
-    }
-
-    function renderStopCard(s) {
-      const checked = !!state.checkins[s.id];
-      const r = state.ratings[s.id] || { andy: 8.5, john: 8.5 };
-      const b = state.bottles[s.id] || "";
-      const n = state.notes[s.id] || "";
-      const wazeUrl = buildWazeUrl(s);
-      const appleUrl = `https://maps.apple.com/?daddr=${encodeURIComponent(s.address)}`;
-
-      const callOrCopy = s.phone
-        ? `<a class="act-btn act-call" href="tel:${s.phone}">📞 Call (${s.phoneDisplay})</a>`
-        : `<button class="act-btn" type="button" onclick="copyText('${s.contactText}')">✉️ ${s.contactText}</button>`;
-
-      return `
-        <article class="card ${checked ? "checked-in" : ""}" id="card-${s.id}">
-          <div class="card-art-banner">
-            ${getStopSvg(s.art)}
-            <div class="card-art-meta">
-              <div class="time-pill">${s.day} • ${s.time}</div>
-              <div style="font-size:0.78rem; color:var(--text-muted);">${s.arrival}</div>
-            </div>
-            <span class="status-pill ${s.statusClass}">${checked ? "✓ Checked In" : s.status}</span>
+        <div class="meta-grid">
+          <div class="meta-row">
+            <span class="meta-label">Confirmation / Details</span>
+            <span class="meta-val">${item.confirmation}</span>
           </div>
-
-          <div class="card-body">
-            <h2 class="venue-title">${s.title}</h2>
-            <p class="venue-sub">${s.subtitle}</p>
-
-            <div class="famous-box">
-              <div class="famous-label">What It's Famous For</div>
-              <p class="famous-text">${s.famousFor}</p>
-            </div>
-
-            <div class="info-grid">
-              <div class="info-cell">
-                <div class="info-kicker">Reservation / Confirmation</div>
-                <div class="info-val">${s.confirmation}</div>
-              </div>
-              <div class="info-cell">
-                <div class="info-kicker">Address</div>
-                <div class="info-val">${s.address}</div>
-              </div>
-              <div class="info-cell" style="grid-column: 1 / -1;">
-                <div class="info-kicker">Cancellation Window</div>
-                <div class="info-val cancel">${s.cancellation}</div>
-              </div>
-            </div>
-
-            <div class="transit-note">🚗 ${s.transit}</div>
-
-            <div class="nav-actions">
-              <button class="btn-nav act-tesla" type="button" onclick="sendToTesla('${s.id}')">⚡ Send to Tesla</button>
-              <a class="btn-nav act-waze" href="${wazeUrl}" target="_blank" rel="noopener">🧭 Open in Waze</a>
-            </div>
-
-            <div class="action-row">
-              <a class="act-btn act-booking" href="${s.bookingUrl}" target="_blank" rel="noopener">🎟️ ${s.bookingLabel}</a>
-              ${callOrCopy}
-              <a class="act-btn" href="${appleUrl}" target="_blank" rel="noopener">Apple Maps</a>
-              <button class="act-btn act-checkin ${checked ? "done" : ""}" type="button" onclick="toggleCheckin('${s.id}')">
-                ${checked ? "✓ Checked In" : "Check In"}
-              </button>
-            </div>
-
-            ${s.hasTasting ? `
-              <div class="divider"></div>
-              <div class="sub-heading">Signature Bourbon, Whiskey &amp; Rye Pours</div>
-              <div class="pour-list">
-                ${s.pours.map(p => `<span class="pour-chip">🥃 ${p}</span>`).join("")}
-              </div>
-
-              <div class="sub-heading">Andy &amp; John Tasting Scores</div>
-              <div class="rating-panel">
-                <div class="rating-item">
-                  <div class="rating-top">
-                    <span>Andy's Score</span>
-                    <span class="rating-val" id="val-${s.id}-andy">${r.andy.toFixed(1)} / 10</span>
-                  </div>
-                  <input type="range" min="0" max="10" step="0.5" value="${r.andy}"
-                    oninput="setRating('${s.id}', 'andy', this.value)" />
-                </div>
-                <div class="rating-item">
-                  <div class="rating-top">
-                    <span>John's Score</span>
-                    <span class="rating-val" id="val-${s.id}-john">${r.john.toFixed(1)} / 10</span>
-                  </div>
-                  <input type="range" min="0" max="10" step="0.5" value="${r.john}"
-                    oninput="setRating('${s.id}', 'john', this.value)" />
-                </div>
-              </div>
-
-              <input class="field-input" type="text" placeholder="Bottles / picks bought..."
-                value="${b.replace(/"/g, '&quot;')}" oninput="setBottles('${s.id}', this.value)" />
-              <textarea class="field-area" rows="2" placeholder="Tasting notes (nose, palate, finish)..."
-                oninput="setNotes('${s.id}', this.value)">${n}</textarea>
-            ` : ""}
+          <div class="meta-row">
+            <span class="meta-label">Cancellation / Refund Cutoff</span>
+            <span class="meta-val cutoff-val">${item.cutoff}</span>
           </div>
-        </article>
-      `;
-    }
-
-    function renderIdeas() {
-      return `
-        <article class="card">
-          <div class="card-art-banner">
-            ${getStopSvg("bardstown")}
-            <div class="card-art-meta">
-              <div class="time-pill">Trip Playbook • Dec 17–19, 2026</div>
-              <div style="font-size:0.8rem; color:var(--text-muted);">Andy &amp; John • Bourbon, Whiskey &amp; Rye</div>
-            </div>
-            <span class="status-pill status-confirmed">Curated</span>
-          </div>
-          <div class="card-body">
-            <h2 class="venue-title">Saturday AM Ideas &amp; Venue Tips</h2>
-            <p class="venue-sub">Before checking out of 140 W Washington St #504 by 10:00 AM EST on Sat, Dec 19.</p>
-
-            <div class="famous-box">
-              <div class="famous-label">Saturday Morning Stops</div>
-              <p class="famous-text"><strong>Please &amp; Thank You</strong> (252 E Market St) for coffee &amp; cookies, <strong>Justin's House of Bourbon</strong> (601 W Main St) for rare bottle browsing, or <strong>Evan Williams Bourbon Experience</strong> (528 W Main St).</p>
-            </div>
-
-            <div class="info-grid">
-              <div class="info-cell">
-                <div class="info-kicker">Friday Drive Buffer</div>
-                <div class="info-val">Depart Willett by 3:00 PM EST so you reach Pursuit Spirits (722 W Main St) comfortably before 4:00 PM EST.</div>
-              </div>
-              <div class="info-cell">
-                <div class="info-kicker">Seating &amp; Nightcap</div>
-                <div class="info-val">Target bar or high-top seating where walk-ins apply; check out Trial + Error downstairs from Pursuit if you want a nightcap.</div>
-              </div>
-            </div>
-
-            <div class="sub-heading">Quick Call Directory</div>
-            <div class="action-row">
-              <a class="act-btn act-call" href="tel:+12342640278">📞 Loft Madison (+1 234-264-0278)</a>
-              <a class="act-btn act-call" href="tel:+16156690083">📞 Rickhouse (+1 615-669-0083)</a>
-              <a class="act-btn act-call" href="tel:+15023894290">📞 Michter's Bar (+1 502-389-4290)</a>
-              <a class="act-btn act-call" href="tel:+15023731323">📞 Elizabeth Fox (+1 502-373-1323)</a>
-              <a class="act-btn act-call" href="tel:+15025079396">📞 Willett Bar (+1 502-507-9396)</a>
-            </div>
-          </div>
-        </article>
-      `;
-    }
-
-    function renderLedger() {
-      const tasted = STOPS.filter(s => s.hasTasting);
-      const checked = Object.values(state.checkins).filter(Boolean).length;
-      let aSum = 0, jSum = 0, count = 0;
-      tasted.forEach(s => {
-        if (state.ratings[s.id]) {
-          aSum += state.ratings[s.id].andy;
-          jSum += state.ratings[s.id].john;
-          count++;
-        }
-      });
-
-      return `
-        <div class="stats-row">
-          <div class="stat-box">
-            <div class="stat-big">${checked}/${STOPS.length}</div>
-            <div class="stat-small">Checked In</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-big">${count ? (aSum / count).toFixed(1) : "—"}</div>
-            <div class="stat-small">Andy Avg</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-big">${count ? (jSum / count).toFixed(1) : "—"}</div>
-            <div class="stat-small">John Avg</div>
+          <div class="meta-row">
+            <span class="meta-label">Logistics</span>
+            <span class="meta-val" style="font-weight:400;color:#e5ddd5;">${item.notes}</span>
           </div>
         </div>
 
-        <article class="card">
-          <div class="card-body">
-            <h2 class="venue-title" style="margin-bottom:10px;">Andy &amp; John Tasting Ledger</h2>
-            ${tasted.map(s => {
-              const r = state.ratings[s.id] || { andy: 8.5, john: 8.5 };
-              return `
-                <div class="info-cell" style="margin-bottom:9px;">
-                  <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px; margin-bottom:4px;">
-                    <strong style="font-size:0.9rem;">${s.title}</strong>
-                    <span style="font-size:0.78rem; color:var(--amber-light); font-weight:800;">
-                      Andy ${r.andy.toFixed(1)} • John ${r.john.toFixed(1)}
-                    </span>
-                  </div>
-                  <div style="font-size:0.78rem; color:var(--gold);">🍾 ${state.bottles[s.id] || "No bottles logged yet"}</div>
-                  <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">${state.notes[s.id] || "No notes yet."}</div>
-                </div>
-              `;
-            }).join("")}
+        <div class="btn-grid">
+          <button class="btn btn-tesla" onclick="sendToTesla('${item.title.replace(/'/g, "\\'")}', '${item.address.replace(/'/g, "\\'")}')">⚡ Send to Tesla</button>
+          <a class="btn btn-waze" href="${wazeUrl(item.address)}" target="_blank" rel="noopener">🧭 Open in Waze</a>
+          <button class="btn ${item.linkUrl ? '' : 'btn-full'}" onclick="copyAddress('${item.address.replace(/'/g, "\\'")}')">📋 Copy Address</button>
+          ${item.linkUrl ? `<a class="btn btn-link" href="${item.linkUrl}" target="_blank" rel="noopener">🔗 ${item.linkLabel}</a>` : ""}
+        </div>
+
+        ${item.tasting ? `
+        <details>
+          <summary>🥃 Notable Pours &amp; Tasting Log <span>▾</span></summary>
+          <div class="tasting-body">
+            <ul class="notable-list">
+              ${item.notables.map(n => `<li>${n}</li>`).join("")}
+            </ul>
+            <div class="log-field">
+              <label>Pours Tasted / Bottles Bought</label>
+              <input type="text" value="${(log.pours || "").replace(/"/g, "&quot;")}" placeholder="e.g., Michter's 10 Rye, Single Barrel..." oninput="updateLog('${item.id}', 'pours', this.value)">
+            </div>
+            <div class="log-field">
+              <label><span>Stop Rating</span></label>
+              <div class="slider-row">
+                <input type="range" min="1" max="10" step="0.5" value="${log.rating || 8.5}" oninput="updateLog('${item.id}', 'rating', this.value)">
+                <span class="score-pill" id="score-${item.id}">${Number(log.rating || 8.5).toFixed(1)} / 10</span>
+              </div>
+            </div>
+            <div class="log-field" style="margin-bottom:0;">
+              <label>Tasting Notes (John &amp; Andy)</label>
+              <textarea placeholder="Nose, palate, finish, barrel number..." oninput="updateLog('${item.id}', 'notes', this.value)">${log.notes || ""}</textarea>
+            </div>
           </div>
-        </article>
-      `;
-    }
+        </details>
+        ` : ""}
+      </div>
+    `;
+  });
 
-    function updateDockActive() {
-      document.getElementById("dock-thu")?.classList.toggle("active", (currentView === "front" || (currentView === "day" && activeDay === "thu")));
-      document.getElementById("dock-fri")?.classList.toggle("active", currentView === "day" && activeDay === "fri");
-      document.getElementById("dock-sat")?.classList.toggle("active", currentView === "day" && activeDay === "sat");
-      document.getElementById("dock-ideas")?.classList.toggle("active", currentView === "ideas");
-      document.getElementById("dock-ledger")?.classList.toggle("active", currentView === "ledger");
-      updateDockOffset();
-    }
+  container.innerHTML = html;
+}
 
-    function render() {
-      renderTopStrip();
-      const main = document.getElementById("main-content");
-      if (currentView === "ideas") {
-        main.innerHTML = renderIdeas();
-      } else if (currentView === "ledger") {
-        main.innerHTML = renderLedger();
-      } else if (currentView === "front") {
-        main.innerHTML = `
-          <div class="overview-banner">
-            <h2 class="overview-banner-title">Front Overview • Louisville &amp; Bardstown</h2>
-            <p class="overview-banner-sub">Basecamp: 140 W Washington St #504 (<strong>HMHWKYHEPK</strong>) • All times EST • Andy &amp; John</p>
+function renderLedger(container) {
+  const stops = ITINERARY.filter(i => i.tasting);
+  let html = `<div class="day-header"><h2>Trip Tasting &amp; Bottle Ledger</h2><span>Auto-saved on device</span></div>`;
+  stops.forEach(s => {
+    const log = savedLogs[s.id] || { pours: "", rating: "8.5", notes: "" };
+    html += `
+      <div class="card">
+        <div class="card-top">
+          <span class="time-pill">${s.day.toUpperCase()} • ${s.time.split("(")[0].trim()}</span>
+          <span class="score-pill">${Number(log.rating || 8.5).toFixed(1)} / 10</span>
+        </div>
+        <div class="venue-name">${s.title}</div>
+        <div class="meta-grid" style="margin-top:10px;margin-bottom:0;">
+          <div class="meta-row">
+            <span class="meta-label">Pours &amp; Bottles</span>
+            <span class="meta-val">${log.pours || "— Nothing logged yet —"}</span>
           </div>
-          ${STOPS.map(renderStopCard).join("")}
-        `;
-      } else {
-        main.innerHTML = STOPS.filter(s => s.dayKey === activeDay).map(renderStopCard).join("");
-      }
-      updateDockActive();
-    }
+          <div class="meta-row">
+            <span class="meta-label">Notes</span>
+            <span class="meta-val" style="font-weight:400;">${log.notes || "—"}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+}
 
-    applyFontLevel(false);
-    render();
-  </script>
+render();
+</script>
 </body>
 </html>
