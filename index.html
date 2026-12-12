@@ -1,1174 +1,1609 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Louisville & Bardstown Bourbon Ledger (Dec 17–19, 2026)</title>
-  <style>
-    :root {
-      --bg: #0e0d0c;
-      --surface: #181614;
-      --surface-2: #221f1c;
-      --surface-3: #2b2723;
-      --text: #f5efe6;
-      --muted: #b8ad9e;
-      --amber: #d99b38;
-      --amber-bright: #f0b44c;
-      --amber-dim: rgba(217, 155, 56, 0.14);
-      --border: rgba(245, 239, 230, 0.12);
-      --ok: #58b878;
-      --warn: #e5a93c;
-      --danger: #e06358;
-      --radius: 14px;
-      --font-base: 18px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      font-size: var(--font-base);
-    }
-
-    body {
-      margin: 0;
-      padding: 0;
-      background: radial-gradient(circle at top, #1d1915 0%, var(--bg) 65%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.55;
-      min-height: 100vh;
-    }
-
-    /* Lock Screen */
-    #lock-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: radial-gradient(circle at 50% 25%, #262019 0%, #0b0a09 75%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .lock-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--surface);
-      border: 1px solid rgba(217, 155, 56, 0.35);
-      border-radius: 18px;
-      padding: 32px 28px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-      text-align: center;
-    }
-
-    .lock-badge {
-      display: inline-block;
-      font-size: 0.78rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--amber);
-      background: var(--amber-dim);
-      border: 1px solid rgba(217, 155, 56, 0.3);
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-      font-weight: 700;
-    }
-
-    .lock-card h1 {
-      margin: 0 0 8px;
-      font-size: 1.55rem;
-      font-weight: 700;
-    }
-
-    .lock-card p {
-      margin: 0 0 22px;
-      color: var(--muted);
-      font-size: 0.96rem;
-    }
-
-    .pin-input {
-      width: 100%;
-      font-size: 1.35rem;
-      letter-spacing: 0.35em;
-      text-align: center;
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      text-transform: uppercase;
-      margin-bottom: 14px;
-      outline: none;
-    }
-
-    .pin-input:focus {
-      border-color: var(--amber);
-      box-shadow: 0 0 0 3px rgba(217, 155, 56, 0.2);
-    }
-
-    .lock-error {
-      color: var(--danger);
-      font-size: 0.9rem;
-      min-height: 22px;
-      margin-bottom: 10px;
-      font-weight: 600;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 11px 16px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      width: 100%;
-      background: linear-gradient(135deg, var(--amber), var(--amber-bright));
-      color: #16120c;
-      font-weight: 700;
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.06);
-    }
-
-    .btn-secondary {
-      background: var(--surface-3);
-      color: var(--text);
-      border-color: var(--border);
-    }
-
-    .btn-secondary:hover {
-      border-color: rgba(217, 155, 56, 0.45);
-      background: #35302a;
-    }
-
-    .btn-amber-outline {
-      background: var(--amber-dim);
-      color: var(--amber-bright);
-      border-color: rgba(217, 155, 56, 0.35);
-    }
-
-    .btn-amber-outline:hover {
-      background: rgba(217, 155, 56, 0.24);
-    }
-
-    .btn-sm {
-      padding: 8px 12px;
-      font-size: 0.86rem;
-      border-radius: 8px;
-    }
-
-    /* Main App */
-    #app {
-      display: none;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 24px 18px 80px;
-    }
-
-    header.app-header {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px 24px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .header-title-group h1 {
-      margin: 4px 0 6px;
-      font-size: 1.65rem;
-      line-height: 1.2;
-    }
-
-    .header-meta {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .header-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .font-toggle {
-      display: inline-flex;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 3px;
-    }
-
-    .font-toggle button {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 6px 11px;
-      border-radius: 7px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 0.88rem;
-    }
-
-    .font-toggle button.active {
-      background: var(--amber);
-      color: #16120c;
-    }
-
-    /* Nav Bar */
-    .nav-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .nav-tab {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 15px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .nav-tab:hover {
-      color: var(--text);
-      border-color: rgba(217, 155, 56, 0.35);
-    }
-
-    .nav-tab.active {
-      background: var(--amber);
-      color: #16120c;
-      border-color: var(--amber);
-      font-weight: 700;
-    }
-
-    /* Day Filter Bar */
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 18px;
-      margin-bottom: 20px;
-    }
-
-    .filter-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .pill {
-      background: var(--surface-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .pill.active {
-      background: var(--amber-dim);
-      color: var(--amber-bright);
-      border-color: var(--amber);
-    }
-
-    .search-box {
-      flex: 1 1 220px;
-      max-width: 320px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 13px;
-      color: var(--text);
-      font-size: 0.92rem;
-      outline: none;
-    }
-
-    .search-box:focus {
-      border-color: var(--amber);
-    }
-
-    /* Section Headings & Cards */
-    .day-section {
-      margin-bottom: 28px;
-    }
-
-    .day-heading {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 0 0 14px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .day-heading h2 {
-      margin: 0;
-      font-size: 1.3rem;
-      color: var(--amber-bright);
-    }
-
-    .day-sub {
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .card-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .time-chip {
-      display: inline-block;
-      background: var(--amber-dim);
-      color: var(--amber-bright);
-      border: 1px solid rgba(217, 155, 56, 0.3);
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    .status-chip {
-      display: inline-block;
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .status-confirmed {
-      background: rgba(88, 184, 120, 0.15);
-      color: var(--ok);
-      border: 1px solid rgba(88, 184, 120, 0.35);
-    }
-
-    .status-pending {
-      background: rgba(229, 169, 60, 0.16);
-      color: var(--warn);
-      border: 1px solid rgba(229, 169, 60, 0.35);
-    }
-
-    .card h3 {
-      margin: 8px 0 4px;
-      font-size: 1.18rem;
-      line-height: 1.3;
-    }
-
-    .card-address {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-bottom: 10px;
-    }
-
-    .info-rows {
-      display: grid;
-      gap: 7px;
-      font-size: 0.9rem;
-      background: var(--surface-2);
-      border-radius: 10px;
-      padding: 12px 14px;
-      border: 1px solid rgba(245, 239, 230, 0.06);
-    }
-
-    .info-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .info-label {
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .info-val {
-      color: var(--text);
-      font-weight: 600;
-      text-align: right;
-    }
-
-    .policy-box {
-      font-size: 0.86rem;
-      color: #e6dac8;
-      background: rgba(217, 155, 56, 0.08);
-      border-left: 3px solid var(--amber);
-      padding: 9px 12px;
-      border-radius: 0 8px 8px 0;
-    }
-
-    .card-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding-top: 4px;
-    }
-
-    /* Detailed Venue Tab View */
-    .detail-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 24px;
-    }
-
-    .detail-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 14px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 16px;
-      margin-bottom: 20px;
-    }
-
-    .detail-header h2 {
-      margin: 6px 0 4px;
-      font-size: 1.5rem;
-    }
-
-    .detail-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 20px;
-    }
-
-    .sub-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-    }
-
-    .sub-card h3 {
-      margin: 0 0 12px;
-      font-size: 1.08rem;
-      color: var(--amber-bright);
-    }
-
-    .bourbon-list {
-      margin: 0;
-      padding-left: 18px;
-      display: grid;
-      gap: 8px;
-      font-size: 0.92rem;
-    }
-
-    .slider-group {
-      margin-bottom: 14px;
-    }
-
-    .slider-label-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--amber);
-      cursor: pointer;
-    }
-
-    textarea, input[type="text"] {
-      width: 100%;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-family: inherit;
-      font-size: 0.92rem;
-      outline: none;
-    }
-
-    textarea:focus, input[type="text"]:focus {
-      border-color: var(--amber);
-    }
-
-    textarea {
-      min-height: 96px;
-      resize: vertical;
-    }
-
-    /* Toast */
-    #toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--amber-bright);
-      color: #15110b;
-      font-weight: 700;
-      padding: 11px 20px;
-      border-radius: 999px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.22s ease;
-      z-index: 10000;
-      font-size: 0.92rem;
-    }
-
-    #toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    @media (max-width: 600px) {
-      header.app-header {
-        padding: 18px 16px;
-      }
-      .detail-panel {
-        padding: 18px 16px;
-      }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0f0d0c" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Bourbon Ledger" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Bourbon Trail Ledger • Dec 17–19, 2026</title>
+<style>
+  :root {
+    --bg: #0f0d0c;
+    --surface: #191513;
+    --surface-2: #221d1a;
+    --surface-3: #2b2420;
+    --border: rgba(212, 163, 115, 0.20);
+    --border-strong: rgba(212, 163, 115, 0.45);
+    --amber: #d4a373;
+    --amber-bright: #e9bc8b;
+    --copper: #b86b35;
+    --gold: #f0c987;
+    --text: #f5efe6;
+    --muted: #b8aa99;
+    --dim: #857767;
+    --ok: #63b98a;
+    --warn: #e5a93c;
+    --danger: #df6b57;
+    --radius: 16px;
+    --radius-sm: 11px;
+    --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-t: env(safe-area-inset-top, 0px);
+    font-size: 17px;
+  }
+  body.fs-1 { font-size: 19px; }
+  body.fs-2 { font-size: 22px; }
+  :root:has(body.fs-1) { font-size: 19px; }
+  :root:has(body.fs-2) { font-size: 22px; }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at top right, #261b12 0%, var(--bg) 55%) fixed, var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.45;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.noscroll { overflow: hidden; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--gold); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Lock ---------- */
+  #lock {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    background: radial-gradient(circle at center, #251910 0%, #0d0b0a 75%);
+  }
+  .lock-card {
+    width: 100%; max-width: 400px; text-align: center;
+    background: var(--surface); border: 1px solid var(--border-strong);
+    border-radius: 20px; padding: 32px 24px; box-shadow: var(--shadow);
+  }
+  .lock-badge {
+    display: inline-block; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--amber); border: 1px solid var(--border); border-radius: 999px;
+    padding: 5px 12px; margin-bottom: 14px; background: rgba(212,163,115,0.08);
+  }
+  .lock-card h1 { margin: 0 0 6px; font-size: 1.5rem; }
+  .lock-card p { margin: 0 0 20px; color: var(--muted); font-size: 0.92rem; }
+  .lock-row { display: flex; gap: 10px; }
+  .hint {
+    display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; padding: 8px 14px;
+    border-radius: 999px; background: rgba(240,201,135,0.08); border: 1px dashed var(--border-strong);
+    color: var(--gold); font-size: 0.9rem; font-weight: 600;
+  }
+  .date-row { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin-bottom: 16px; }
+  .date-box { display: grid; gap: 6px; justify-items: center; }
+  .date-box span { font-size: 0.72rem; letter-spacing: 0.16em; color: var(--dim); font-weight: 700; }
+  .date-box input {
+    width: 86px; height: 72px; text-align: center; font-size: 2rem; font-weight: 800; letter-spacing: 0.04em;
+    border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border-strong); outline: none;
+    caret-color: var(--gold);
+  }
+  .date-box input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(240,201,135,0.18); }
+  .date-slash { font-size: 2.2rem; color: var(--dim); padding-bottom: 12px; font-weight: 300; }
+
+  /* Wizard (wrong passcode) */
+  #wizard {
+    position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; padding: 24px; background: radial-gradient(circle at center, #1b1430 0%, #07060a 75%); text-align: center;
+  }
+  #wizard .frame {
+    width: min(78vw, 360px); aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden; position: relative;
+    border: 1px solid rgba(180,160,255,0.35); box-shadow: 0 0 60px rgba(140,110,255,0.35), var(--shadow);
+    background: #120e20; animation: wizIn 0.45s ease-out;
+  }
+  #wizard img, #wizard .frame svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #wizard h2 { margin: 0; font-size: 1.35rem; color: #e6dcff; }
+  #wizard p { margin: 0; color: #a99fcc; font-size: 0.9rem; }
+  #wizard .bar { width: min(78vw, 360px); height: 4px; border-radius: 4px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  #wizard .bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #9d86ff, var(--gold)); transform-origin: left; }
+  #wizard.run .bar i { animation: drain 3s linear forwards; }
+  #wizard .credit { font-size: 0.68rem; color: #6f6690; }
+  @keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+  @keyframes wizIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .lock-err { color: var(--danger); font-size: 0.88rem; min-height: 22px; margin-top: 10px; }
+  .shake { animation: shake 0.35s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 46px; padding: 10px 16px; border-radius: var(--radius-sm);
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-weight: 650; font-size: 0.92rem; text-decoration: none; color: var(--text);
+    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:hover { border-color: var(--amber); background: var(--surface-3); }
+  .btn.primary { background: linear-gradient(135deg, var(--copper), var(--amber)); color: #140f0b; border-color: transparent; }
+  .btn.ghost { background: transparent; }
+  .btn.danger { border-color: rgba(223,107,87,0.5); color: #ff9d8b; }
+  .btn.wide { width: 100%; }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+
+  /* ---------- App shell ---------- */
+  #app { max-width: 760px; margin: 0 auto; padding: 0 16px calc(96px + var(--safe-b)); }
+  .top {
+    position: sticky; top: 0; z-index: 15;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin: 0 -16px 14px; padding: calc(10px + var(--safe-t)) 16px 10px;
+    background: rgba(15, 13, 12, 0.9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(212,163,115,0.12);
+  }
+  .top h1 { margin: 0; font-size: 1.15rem; color: var(--amber-bright); line-height: 1.2; }
+  .top p { margin: 3px 0 0; color: var(--muted); font-size: 0.78rem; }
+  .chip-status { color: var(--gold); font-weight: 700; }
+  .tools { display: flex; align-items: center; gap: 6px; flex: none; }
+  .tool {
+    min-width: 44px; height: 44px; padding: 0 8px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--surface-2); border: 1px solid var(--border); font-weight: 800; color: var(--text); font-size: 15px;
+  }
+  .tool svg { width: 20px; height: 20px; }
+  .tool:disabled { opacity: 0.35; }
+  .tool.small { font-size: 13px; }
+  .fs-pair { display: flex; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .fs-pair .tool { border: 0; border-radius: 0; background: var(--surface-2); }
+  .fs-pair .tool + .tool { border-left: 1px solid var(--border); }
+  .tool.spin svg { animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .banner {
+    display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-bottom: 14px;
+    padding: 12px 14px; border-radius: var(--radius); border: 1px solid rgba(99,185,138,0.45);
+    background: linear-gradient(135deg, rgba(99,185,138,0.16), rgba(99,185,138,0.05)); color: var(--text);
+  }
+  .banner b { display: block; font-size: 0.95rem; }
+  .banner span { font-size: 0.8rem; color: var(--muted); }
+  .banner .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px rgba(99,185,138,0.2); flex: none; }
+  .banner .cta { margin-left: auto; font-weight: 800; color: var(--ok); font-size: 0.86rem; white-space: nowrap; }
+
+  /* Update review card */
+  #updates { position: fixed; inset: 0; z-index: 40; }
+  #updates .panel { max-width: 640px; }
+  .upd-head { padding: 22px 18px 14px; background: linear-gradient(160deg, rgba(99,185,138,0.18), rgba(15,13,12,0) 70%); border-bottom: 1px solid var(--border); position: relative; }
+  .upd-head .eyebrow { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ok); font-weight: 800; }
+  .upd-head h2 { margin: 4px 0 4px; font-size: 1.35rem; }
+  .upd-head p { margin: 0; color: var(--muted); font-size: 0.86rem; }
+  .upd-head .close { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); display: grid; place-items: center; }
+  .upd-head .close svg { width: 20px; height: 20px; }
+  .upd-list { padding: 14px 16px 6px; display: grid; gap: 10px; }
+  .chg { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+  .chg-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .badge { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; flex: none; }
+  .badge.update { background: rgba(229,169,60,0.16); color: var(--warn); }
+  .badge.add { background: rgba(99,185,138,0.16); color: var(--ok); }
+  .badge.remove { background: rgba(223,107,87,0.16); color: #ff9d8b; }
+  .chg-title { font-weight: 750; }
+  .diff { display: grid; grid-template-columns: 82px 1fr; gap: 3px 10px; font-size: 0.84rem; margin: 6px 0; }
+  .diff dt { color: var(--dim); font-weight: 700; }
+  .diff dd { margin: 0; }
+  .diff s { color: var(--dim); }
+  .diff ins { text-decoration: none; color: var(--gold); font-weight: 650; }
+  .why { font-size: 0.8rem; color: var(--muted); }
+  .src { font-size: 0.72rem; color: var(--dim); margin-top: 4px; }
+  .approve {
+    position: sticky; bottom: 0; padding: 14px 16px calc(16px + var(--safe-b));
+    background: rgba(15,13,12,0.96); border-top: 1px solid var(--border); display: grid; gap: 10px;
+  }
+  .approve label { font-size: 0.8rem; color: var(--muted); font-weight: 650; }
+  .approve-row { display: flex; gap: 10px; }
+  .approve-row input {
+    flex: 1 1 auto; width: 0; min-width: 0; text-align: center; font-size: 1.4rem; font-weight: 800; letter-spacing: 0.5em;
+    padding: 10px; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); outline: none;
+  }
+  .approve-row input:focus { border-color: var(--ok); }
+  .approve-row .btn { flex: none; }
+  .approve .err { color: var(--danger); font-size: 0.84rem; min-height: 18px; }
+
+  /* Next up */
+  .next {
+    position: relative; overflow: hidden; border-radius: var(--radius);
+    border: 1px solid var(--border-strong); box-shadow: var(--shadow); margin-bottom: 18px;
+  }
+  .next .next-inner { position: relative; padding: 16px 16px 14px; }
+  .next .eyebrow { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+  .next h2 { margin: 4px 0 2px; font-size: 1.25rem; }
+  .next .sub { color: #e6d9c8; font-size: 0.88rem; }
+  .next .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .next .bg-icon { position: absolute; right: -10px; bottom: -14px; width: 130px; height: 130px; opacity: 0.12; }
+
+  /* Day pills */
+  .pills { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; margin: 0 -2px 6px; scrollbar-width: none; }
+  .pills::-webkit-scrollbar { display: none; }
+  .pill {
+    flex: none; min-height: 38px; padding: 7px 14px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted); font-size: 0.86rem; font-weight: 600;
+  }
+  .pill.on { background: var(--amber); color: #15100c; border-color: var(--amber); }
+
+  .day-h {
+    font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--amber); margin: 18px 4px 8px; font-weight: 700;
+  }
+  .timeline { display: grid; gap: 10px; }
+  .row {
+    display: flex; align-items: stretch; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+  }
+  .row-main {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; background: none; border: 0; text-align: left;
+  }
+  .row-main:active { background: var(--surface-2); }
+  .row-time { width: 64px; flex: none; font-size: 0.8rem; font-weight: 700; color: var(--gold); line-height: 1.2; }
+  .thumb {
+    width: 54px; height: 54px; flex: none; border-radius: 12px; overflow: hidden;
+    display: grid; place-items: center; border: 1px solid rgba(255,255,255,0.06);
+  }
+  .thumb svg { width: 26px; height: 26px; color: var(--gold); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .row-body { min-width: 0; display: grid; gap: 2px; }
+  .row-title { font-weight: 700; font-size: 0.98rem; line-height: 1.25; }
+  .row-meta { font-size: 0.8rem; color: var(--muted); }
+  .row-meta .warn { color: var(--warn); }
+  .go {
+    flex: none; width: 58px; border: 0; border-left: 1px solid var(--border);
+    background: rgba(212,163,115,0.08); color: var(--gold); display: grid; place-items: center;
+  }
+  .go svg { width: 24px; height: 24px; }
+  .go:active { background: rgba(212,163,115,0.2); }
+
+  /* Category art */
+  .cat-transit { background: linear-gradient(135deg, #2c3641, #121519); }
+  .cat-tasting { background: linear-gradient(135deg, #6a3516, #1d120b); }
+  .cat-lodging { background: linear-gradient(135deg, #36452f, #141912); }
+  .cat-distillery { background: linear-gradient(135deg, #7a4218, #24150c); }
+  .cat-dining { background: linear-gradient(135deg, #5e2b26, #1c100f); }
+
+  /* ---------- Tab bar ---------- */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    display: flex; justify-content: center;
+    background: rgba(18, 15, 13, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border); padding-bottom: var(--safe-b);
+  }
+  .tabbar .inner { display: flex; width: 100%; max-width: 760px; }
+  .tab {
+    flex: 1; display: grid; justify-items: center; gap: 2px; padding: 9px 4px 10px;
+    background: none; border: 0; color: var(--dim); font-size: 0.72rem; font-weight: 650;
+  }
+  .tab svg { width: 24px; height: 24px; }
+  .tab.on { color: var(--gold); }
+
+  /* ---------- Sheet ---------- */
+  #sheet { position: fixed; inset: 0; z-index: 30; }
+  #updates.open .scrim { opacity: 1; }
+  #updates.open .panel { transform: translateY(0); }
+  .scrim { position: absolute; inset: 0; background: rgba(0,0,0,0.65); opacity: 0; transition: opacity 0.22s; }
+  .panel {
+    position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--safe-t) + 18px);
+    max-width: 680px; margin: 0 auto; background: var(--bg);
+    border-radius: 22px 22px 0 0; overflow-y: auto; overscroll-behavior: contain;
+    transform: translateY(100%); transition: transform 0.26s cubic-bezier(.2,.8,.2,1);
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.6); outline: none;
+  }
+  #sheet.open .scrim { opacity: 1; }
+  #sheet.open .panel { transform: translateY(0); }
+  @media (min-width: 720px) {
+    .panel { top: 40px; bottom: 40px; border-radius: 22px; }
+  }
+
+  .hero { position: relative; height: 230px; overflow: hidden; }
+  .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero .hero-icon { position: absolute; right: 18px; top: 26px; width: 120px; height: 120px; color: var(--gold); opacity: 0.22; }
+  .hero .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 35%, rgba(15,13,12,0.95) 100%); }
+  .hero .grab { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 40px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.4); }
+  .hero .close {
+    position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.18); display: grid; place-items: center;
+  }
+  .hero .close svg { width: 20px; height: 20px; }
+  .hero .text { position: absolute; left: 18px; right: 18px; bottom: 14px; }
+  .hero .eyebrow { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+  .hero h2 { margin: 3px 0 2px; font-size: 1.45rem; line-height: 1.15; }
+  .hero .sub { color: #e6d9c8; font-size: 0.9rem; }
+
+  .sheet-body { padding: 6px 16px calc(28px + var(--safe-b)); display: grid; gap: 14px; }
+  .block { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  .block h3 { margin: 0 0 10px; font-size: 0.76rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber); }
+  .nav-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+  .nav-grid + h3 { margin-top: 14px; }
+  .nav-note { font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
+
+  .tip {
+    border-left: 3px solid var(--gold); background: rgba(240,201,135,0.07);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 10px 12px; font-size: 0.88rem; color: #eadcc9;
+  }
+  .tip.warn { border-color: var(--warn); background: rgba(229,169,60,0.08); }
+
+  dl.facts { margin: 0; display: grid; gap: 12px; }
+  dl.facts > div { display: grid; gap: 2px; }
+  dl.facts dt { font-size: 0.76rem; color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+  dl.facts dd { margin: 0; font-size: 0.95rem; }
+  .inline-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .mini {
+    min-height: 34px; padding: 5px 11px; border-radius: 9px; font-size: 0.8rem; font-weight: 650;
+    background: var(--surface-2); border: 1px solid var(--border); text-decoration: none; color: var(--text);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .mini svg { width: 16px; height: 16px; flex: none; }
+  .hero-icon svg, .bg-icon svg { width: 100%; height: 100%; }
+  .flag { color: var(--warn); font-size: 0.78rem; font-weight: 700; }
+  .flag.ok { color: var(--ok); }
+
+  input[type="text"], input[type="url"], input[type="number"], textarea {
+    width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 11px 12px; font-size: 16px; outline: none;
+  }
+  input:focus, textarea:focus { border-color: var(--amber); }
+  textarea { min-height: 84px; resize: vertical; line-height: 1.4; }
+  label.lbl { display: block; font-size: 0.78rem; color: var(--muted); margin: 0 0 5px; font-weight: 600; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    min-height: 36px; padding: 6px 12px; border-radius: 999px; font-size: 0.84rem;
+    background: var(--surface-2); border: 1px solid var(--border); text-align: left;
+  }
+  .chip::before { content: "+ "; color: var(--gold); font-weight: 800; }
+  .chips-hint { font-size: 0.78rem; color: var(--dim); margin-top: 8px; }
+
+  .pour { border: 1px solid var(--border); border-radius: 14px; padding: 12px; background: var(--surface-2); display: grid; gap: 10px; margin-bottom: 10px; }
+  .pour-top { display: flex; gap: 8px; align-items: center; }
+  .pour-top input { background: var(--surface); font-weight: 650; }
+  .icon-btn { width: 44px; height: 44px; flex: none; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); display: grid; place-items: center; color: var(--muted); }
+  .icon-btn svg { width: 20px; height: 20px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .pour .seg { justify-self: start; }
+  .seg button { min-height: 38px; padding: 6px 16px; background: var(--surface); border: 0; font-weight: 650; font-size: 0.86rem; color: var(--muted); }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button.on { background: var(--amber); color: #15100c; }
+  .slider { display: grid; grid-template-columns: 64px 1fr 34px; align-items: center; gap: 10px; font-size: 0.86rem; color: var(--muted); }
+  .slider input { width: 100%; accent-color: var(--amber); height: 28px; }
+  .slider output { text-align: right; font-weight: 800; color: var(--gold); }
+  .overall { display: flex; align-items: center; gap: 10px; font-size: 0.86rem; color: var(--muted); }
+  .overall input { width: 90px; text-align: center; font-weight: 800; color: var(--gold); }
+  .saved { font-size: 0.78rem; color: var(--ok); min-height: 18px; }
+
+  /* ---------- Tastings view ---------- */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 16px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 1.4rem; color: var(--gold); }
+  .stat span { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .rank {
+    display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 8px;
+  }
+  .rank .n { width: 26px; text-align: center; font-weight: 800; color: var(--dim); }
+  .rank .body { flex: 1; min-width: 0; }
+  .rank .t { font-weight: 700; }
+  .rank .m { font-size: 0.8rem; color: var(--muted); }
+  .rank .score { font-size: 1.3rem; font-weight: 800; color: var(--gold); }
+  .empty { text-align: center; color: var(--muted); padding: 40px 20px; border: 1px dashed var(--border-strong); border-radius: var(--radius); }
+
+  .settings { display: grid; gap: 12px; }
+  .settings .block p { margin: 0 0 10px; color: var(--muted); font-size: 0.86rem; }
+  .stack { display: grid; gap: 8px; }
+
+  /* ---------- Toast & dialog ---------- */
+  #toast {
+    position: fixed; left: 50%; bottom: calc(86px + var(--safe-b)); z-index: 60;
+    transform: translateX(-50%) translateY(16px); opacity: 0; pointer-events: none;
+    background: var(--amber-bright); color: #140f0b; font-weight: 700; font-size: 0.88rem;
+    padding: 11px 18px; border-radius: 999px; box-shadow: var(--shadow); transition: all 0.2s; max-width: calc(100% - 32px); text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  dialog {
+    border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface);
+    color: var(--text); max-width: 400px; width: calc(100% - 40px); padding: 22px;
+  }
+  dialog::backdrop { background: rgba(0,0,0,0.7); }
+  dialog h3 { margin: 0 0 8px; color: var(--amber-bright); }
+  dialog p { margin: 0 0 18px; color: var(--muted); font-size: 0.92rem; }
+  dialog .row-btns { display: flex; justify-content: flex-end; gap: 10px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
 </head>
 <body>
 
-  <!-- Passcode Lock Screen -->
-  <div id="lock-screen">
-    <div class="lock-card">
-      <div class="lock-badge">Bourbon Trail Companion</div>
-      <h1>Andy &amp; John • Dec 17–19, 2026</h1>
-      <p>Louisville &amp; Bardstown itinerary, confirmation codes, cancellation windows, and tasting ledger.</p>
-      <form id="unlock-form">
-        <input
-          id="passcode-input"
-          class="pin-input"
-          type="password"
-          maxlength="12"
-          placeholder="PASSCODE"
-          autocomplete="off"
-          aria-label="Enter trip passcode"
-        />
-        <div id="lock-error" class="lock-error"></div>
-        <button type="submit" class="btn btn-primary">Unlock Trip Ledger</button>
-      </form>
-    </div>
+<!-- ============ Lock screen ============ -->
+<div id="lock">
+  <form class="lock-card" id="lock-form" autocomplete="off">
+    <div class="lock-badge">Dec 17–19, 2026 • John &amp; Andy</div>
+    <h1>Bourbon Trail Ledger</h1>
+    <div class="hint" id="hint">🔑 Hint: Last day at Lilly</div>
+    <fieldset class="date-row" style="border:0;padding:0;margin:0 0 16px">
+      <legend class="sr-only">Passcode date, month and day</legend>
+      <label class="date-box"><span>MM</span><input id="mm" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="MM" autocomplete="off" aria-label="Month, two digits"></label>
+      <div class="date-slash" aria-hidden="true">/</div>
+      <label class="date-box"><span>DD</span><input id="dd" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="DD" autocomplete="off" aria-label="Day, two digits"></label>
+    </fieldset>
+    <button class="btn primary wide" type="submit">Unlock</button>
+    <div class="lock-err" id="lock-err" role="alert"></div>
+  </form>
+</div>
+
+<!-- ============ Wrong passcode: wizard, 3 seconds ============ -->
+<div id="wizard" hidden role="alertdialog" aria-label="Wrong passcode">
+  <div class="frame">
+    <img id="wizard-img" src="wizard.jpg" alt="A fantasy wizard" />
+    <svg id="wizard-svg" hidden viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <radialGradient id="wg" cx="50%" cy="30%" r="70%"><stop offset="0" stop-color="#3a2a6b"/><stop offset="1" stop-color="#0d0918"/></radialGradient>
+        <radialGradient id="orb" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6d6"/><stop offset="0.4" stop-color="#f0c987"/><stop offset="1" stop-color="#f0c98700"/></radialGradient>
+        <linearGradient id="robe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b3a8f"/><stop offset="1" stop-color="#1e1640"/></linearGradient>
+      </defs>
+      <rect width="300" height="400" fill="url(#wg)"/>
+      <g fill="#f0c987" opacity="0.7"><circle cx="40" cy="50" r="1.6"/><circle cx="250" cy="80" r="1.4"/><circle cx="270" cy="30" r="1"/><circle cx="60" cy="140" r="1.2"/><circle cx="230" cy="170" r="1.6"/><circle cx="25" cy="250" r="1"/></g>
+      <circle cx="232" cy="118" r="46" fill="url(#orb)"/>
+      <rect x="227" y="128" width="9" height="262" rx="4" fill="#6b4a2b"/>
+      <path d="M70 400 L95 210 Q150 175 205 210 L232 400 Z" fill="url(#robe)"/>
+      <path d="M150 215 L150 400" stroke="#f0c98755" stroke-width="3"/>
+      <ellipse cx="150" cy="176" rx="34" ry="38" fill="#e8c9a8"/>
+      <path d="M112 180 Q150 300 188 180 Q170 206 150 206 Q130 206 112 180 Z" fill="#e9e4f2"/>
+      <path d="M128 172 q8 -6 16 0 M156 172 q8 -6 16 0" stroke="#2b2140" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M80 150 Q150 128 220 150 Q150 166 80 150 Z" fill="#3a2b78"/>
+      <path d="M100 146 Q140 40 206 8 Q178 70 196 146 Z" fill="#4b3a8f"/>
+      <path d="M118 128 Q150 120 190 128" stroke="#f0c987" stroke-width="6" fill="none"/>
+      <g fill="#f0c987"><path d="M150 80 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1z"/><circle cx="176" cy="58" r="3"/><circle cx="132" cy="104" r="2.5"/></g>
+      <ellipse cx="218" cy="262" rx="14" ry="12" fill="#e8c9a8"/>
+    </svg>
   </div>
+  <h2>Not quite, traveler.</h2>
+  <p>That date doesn't open the vault. Try again…</p>
+  <div class="bar"><i></i></div>
+  <div class="credit" id="wizard-credit">Wizard image: Freepik</div>
+</div>
 
-  <!-- Main Application -->
-  <div id="app">
-    <header class="app-header">
-      <div class="header-title-group">
-        <div class="lock-badge" style="margin-bottom:6px;">Dec 17–19, 2026 • Andy &amp; John</div>
-        <h1>Louisville &amp; Bardstown Bourbon Ledger</h1>
-        <div class="header-meta">
-          Base: <strong>140 West Washington Street #504, Louisville, KY 40202</strong> • ~1h 44m (114 mi) from Indianapolis
-        </div>
-      </div>
-      <div class="header-controls">
-        <div class="font-toggle" role="group" aria-label="Font size">
-          <button type="button" data-font="18px" class="active">A</button>
-          <button type="button" data-font="20px">A+</button>
-          <button type="button" data-font="22px">A++</button>
-        </div>
-        <button type="button" id="lock-btn" class="btn btn-secondary btn-sm">Lock</button>
-      </div>
-    </header>
-
-    <!-- Navigation Tabs -->
-    <nav class="nav-bar" id="nav-bar" aria-label="Itinerary and reservation tabs"></nav>
-
-    <!-- Day & Search Filter Bar (shown on Overview) -->
-    <div class="filter-bar" id="filter-bar">
-      <div class="filter-pills" id="day-pills">
-        <button type="button" class="pill active" data-day="ALL">All Days (Dec 17–19)</button>
-        <button type="button" class="pill" data-day="Thu Dec 17">Thu Dec 17</button>
-        <button type="button" class="pill" data-day="Fri Dec 18">Fri Dec 18</button>
-        <button type="button" class="pill" data-day="Sat Dec 19">Sat Dec 19</button>
-      </div>
-      <input
-        id="search-input"
-        class="search-box"
-        type="text"
-        placeholder="Filter stops, codes, streets..."
-        aria-label="Filter stops"
-      />
+<!-- ============ App ============ -->
+<div id="app" hidden>
+  <header class="top">
+    <div style="min-width:0">
+      <h1>Louisville &amp; Bardstown</h1>
+      <p>Dec 17–19 · John &amp; Andy · <span class="chip-status" id="status-chip"></span></p>
     </div>
+    <div class="tools">
+      <button class="tool" id="refresh-btn" aria-label="Refresh agenda" title="Refresh agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></button>
+      <div class="fs-pair" role="group" aria-label="Text size">
+        <button class="tool small" id="fs-down" aria-label="Smaller text">A−</button>
+        <button class="tool" id="fs-up" aria-label="Larger text">A+</button>
+      </div>
+    </div>
+  </header>
+  <main id="view" aria-live="polite"></main>
+</div>
 
-    <!-- Dynamic Content Area -->
-    <main id="content-area"></main>
+<nav class="tabbar" id="tabbar" hidden aria-label="Sections">
+  <div class="inner">
+    <button class="tab" data-view="itinerary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Itinerary</button>
+    <button class="tab" data-view="tastings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-1.2 9.5A4.9 4.9 0 0 1 12 17a4.9 4.9 0 0 1-4.8-4.5L6 3z"/><path d="M12 17v4M8 21h8M6.6 8h10.8"/></svg>Tastings</button>
+    <button class="tab" data-view="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>More</button>
   </div>
+</nav>
 
-  <div id="toast" role="status" aria-live="polite"></div>
+<!-- ============ Stop detail sheet ============ -->
+<div id="sheet" hidden>
+  <div class="scrim" data-close></div>
+  <div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1"></div>
+</div>
 
-  <script>
-    const PASSCODE = "BB";
-    const STORAGE_KEY = "andy_john_bourbon_ledger_dec2026_v1";
+<!-- ============ Agenda update review ============ -->
+<div id="updates" hidden>
+  <div class="scrim" data-upd-close></div>
+  <div class="panel" id="upd-panel" role="dialog" aria-modal="true" aria-labelledby="upd-title" tabindex="-1"></div>
+</div>
 
-    const TRIP_DATA = [
-      {
-        id: "whistlepig",
-        shortTab: "WhistlePig Vault",
-        day: "Thu Dec 17",
-        dateDisplay: "Thursday, December 17, 2026",
-        time: "3:30 PM EST",
-        sortOrder: 10,
-        title: "The WhistlePig Vault — Bank Lobby Bar",
-        category: "Tasting & Lounge",
-        status: "Confirmed",
-        party: "2 Guests (Andrew Strawbridge & John)",
-        confirmation: "TOCK-R-J54J7BXI",
-        address: "403 East Market Street, Louisville, KY 40202",
-        driveFromBase: "3 min (0.5 mi) from 140 W Washington St #504",
-        driveFromBaseUrl: "https://www.google.com/maps/dir/140+West+Washington+Street+%23504,+Louisville,+KY,+USA/The+WhistlePig+Vault,+403+East+Market+Street,+Louisville,+KY,+United+States/data=!4m14!4m13!1m5!1m1!19sIh8aHQoWChQKEgm_9SNsvHJpiBFIy9Qg7-0MthIDNTA0!2m2!1d-85.752860599999991!2d38.256633699999995!1m5!1m1!19sChIJyWBOegBzaYgRK0H0THUWes0!2m2!1d-85.7458063!2d38.254304399999995!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default",
-        bookingUrl: "https://vault.whistlepigwhiskey.com/",
-        bookingLabel: "WhistlePig Vault Site",
-        cancellation: "Cancel at least 24 hours in advance (before Wed, Dec 16 at 3:30 PM EST) for smooth planning; reservation allows cancellation prior to reservation time.",
-        notes: "Up to 75 minutes full bar service; arrive 10 minutes early with 21+ ID. Street/onsite parking along west side by Preston St.",
-        notableBourbons: [
-          "WhistlePig Vault Rare & Single Barrel Ryes (cask-strength / vault-exclusive pours)",
-          "WhistlePig PiggyBack Rye & Legends / Boss Hog style high-rye expressions",
-          "Signature Rye Old Fashioned & Manhattan bar pours"
-        ]
-      },
-      {
-        id: "rickhouse",
-        shortTab: "Louisville Rickhouse",
-        day: "Thu Dec 17",
-        dateDisplay: "Thursday, December 17, 2026",
-        time: "5:00 PM – 5:45 PM EST (Arrive 4:50 PM)",
-        sortOrder: 20,
-        title: "Louisville Rickhouse Whiskey Co — Premium Tasting",
-        category: "Guided Tasting",
-        status: "Confirmed ($141.10 Paid)",
-        party: "2 Adults (Includes 2 Glencairn glasses)",
-        confirmation: "053922 (Purchase ID: 6b1ada10d291d6f6e502891e)",
-        address: "717 E Market St, Louisville, KY 40202",
-        driveFromBase: "5 min (0.9 mi) from 140 W Washington St #504",
-        driveFromBaseUrl: "https://www.google.com/maps/dir/140+West+Washington+Street+%23504,+Louisville,+KY,+USA/717+East+Market+Street,+Louisville,+KY,+USA/data=!4m14!4m13!1m5!1m1!19sIh8aHQoWChQKEgm_9SNsvHJpiBFIy9Qg7-0MthIDNTA0!2m2!1d-85.752860599999991!2d38.256633699999995!1m5!1m1!19sChIJJ5jkQsRyaYgRk7B3kHu3kDI!2m2!1d-85.739222099999992!2d38.2537886!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default",
-        bookingUrl: "https://www.google.com/maps/dir/?api=1&destination=38.253789288523,-85.739222466946",
-        bookingLabel: "Meeting Pin on Maps",
-        cancellation: "Full refund up to 48 hours in advance (before Tue, Dec 15 at 5:00 PM EST); 50% refund 24–48 hours before; no refund within 24 hours.",
-        notes: "45-minute Premium Tasting; arrive by 4:50 PM with valid photo ID.",
-        notableBourbons: [
-          "Curated Kentucky Straight Bourbons & Barrel-Proof / Single-Barrel Selections",
-          "Rickhouse-aged high-rye and wheated pours served in souvenir Glencairn glasses"
-        ]
-      },
-      {
-        id: "michters",
-        shortTab: "Michter's Fort Nelson",
-        day: "Thu Dec 17",
-        dateDisplay: "Thursday, December 17, 2026",
-        time: "6:00 PM EST (Updated from 4:00 PM / 6:30 PM)",
-        sortOrder: 30,
-        title: "Michter's The Bar at Fort Nelson",
-        category: "Bar & Lounge",
-        status: "Confirmed (Changed to 6:00 PM)",
-        party: "2 Guests, Table",
-        confirmation: "Resy Booking (Tel: +1 502-389-4290)",
-        address: "801 W Main St, Louisville, KY 40202",
-        driveFromBase: "5 min (0.8 mi) from 140 W Washington St #504",
-        driveFromBaseUrl: "https://www.google.com/maps/dir/140+West+Washington+Street+%23504,+Louisville,+KY,+USA/Michter's+Fort+Nelson+Distillery,+801+West+Main+Street,+Louisville,+KY,+United+States/data=!4m14!4m13!1m5!1m1!19sIh8aHQoWChQKEgm_9SNsvHJpiBFIy9Qg7-0MthIDNTA0!2m2!1d-85.752860599999991!2d38.256633699999995!1m5!1m1!19sChIJdWboFqFyaYgRR_Mtu3BBvlk!2m2!1d-85.7632801!2d38.2574809!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default",
-        bookingUrl: "https://resy.com/",
-        bookingLabel: "Open Resy",
-        cancellation: "No cancellation fee before Wed, Dec 16 at 6:00 PM EST; $15.00 + tax per guest after cutoff.",
-        notes: "Table held for 15 minutes. Located near 8th Street on West Main St.",
-        notableBourbons: [
-          "Michter's US*1 Small Batch Bourbon & Single Barrel Straight Rye",
-          "Michter's US*1 Sour Mash & American Whiskey",
-          "Michter's 10 Year Single Barrel Bourbon / Rye & Toasted Barrel Finishes (when pouring at The Bar)"
-        ]
-      },
-      {
-        id: "loft",
-        shortTab: "Louisville Loft",
-        day: "Thu Dec 17",
-        dateDisplay: "Thu, Dec 17 – Sat, Dec 19, 2026",
-        time: "Check-in After 4:00 PM Thu • Checkout By 10:00 AM Sat",
-        sortOrder: 40,
-        title: "Steps to Whiskey Row | Historic 3BR Loft (Airbnb)",
-        category: "Lodging",
-        status: "Confirmed",
-        party: "2 Adults (Host: Madison)",
-        confirmation: "HMHWKYHEPK",
-        address: "140 West Washington Street #504, Louisville, KY 40202",
-        driveFromBase: "1 hr 44 min (114 mi) from Indianapolis, IN",
-        driveFromBaseUrl: "https://www.google.com/maps/dir/Indianapolis,+IN,+USA/140+West+Washington+Street+%23504,+Louisville,+KY,+USA/data=!4m14!4m13!1m5!1m1!19sChIJA2p5p_9Qa4gRfOq5QPadjtY!2m2!1d-86.158018!2d39.76909!1m5!1m1!19sIh8aHQoWChQKEgm_9SNsvHJpiBFIy9Qg7-0MthIDNTA0!2m2!1d-85.752860599999991!2d38.256633699999995!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default",
-        bookingUrl: "https://www.airbnb.com/trips/v1/reservation-details/ro/RESERVATION2_CHECKIN/HMHWKYHEPK",
-        bookingLabel: "Airbnb Reservation",
-        cancellation: "Manage or change via Airbnb reservation HMHWKYHEPK prior to check-in.",
-        notes: "No pets, no smoking; host Madison (+1 234-264-0278). Check-in after 4:00 PM Thursday; checkout by 10:00 AM Saturday.",
-        notableBourbons: [
-          "Nightcap / bottle-share pours unpacked in the loft between tastings"
-        ]
-      },
-      {
-        id: "willett",
-        shortTab: "The Bar at Willett",
-        day: "Fri Dec 18",
-        dateDisplay: "Friday, December 18, 2026",
-        time: "2:00 PM EST",
-        sortOrder: 50,
-        title: "The Bar at Willett",
-        category: "Dining & Bar",
-        status: "Confirmed",
-        party: "2 Guests, Dining Room",
-        confirmation: "Resy Booking (Tel: +1 502-507-9396)",
-        address: "1869 Loretto Rd, Bardstown, KY 40004",
-        driveFromBase: "~54 min from Louisville base (south to Bardstown)",
-        driveFromBaseUrl: "https://www.google.com/maps/dir/140+West+Washington+Street+%23504,+Louisville,+KY,+USA/1869+Loretto+Rd,+Bardstown,+KY+40004",
-        bookingUrl: "https://resy.com/",
-        bookingLabel: "Open Resy",
-        cancellation: "No cancellation fee before Fri, Dec 18 at 1:00 PM EST; $20.00 + tax per guest after that cutoff.",
-        notes: "Table held for 15 minutes. Located between Bluegrass Pkwy and Gilkey Run Rd in Bardstown.",
-        notableBourbons: [
-          "Willett Pot Still Reserve Bourbon & Rowan's Creek",
-          "Noah's Mill Bourbon & Johnny Drum Private Stock",
-          "Willett Family Estate Single Barrel Rye / Bourbon flights & cocktails"
-        ]
-      },
-      {
-        id: "pursuit",
-        shortTab: "Pursuit Spirits",
-        day: "Fri Dec 18",
-        dateDisplay: "Friday, December 18, 2026",
-        time: "4:00 PM – 5:30 PM EST (Arrive 3:50 PM)",
-        sortOrder: 60,
-        title: "Pursuit Spirits — The Whole Shebang!",
-        category: "Tasting, Barrel Pick & Bottle Fill",
-        status: "Confirmed ($328.50 Paid)",
-        party: "2 Adults (Tasting + Barrel Pick + Fill Your Own Bottle)",
-        confirmation: "FCXN-101226",
-        address: "722 W. Main St, Suite 100, Louisville, KY 40202",
-        driveFromBase: "5 min (0.7 mi) from 140 W Washington St #504",
-        driveFromBaseUrl: "https://www.google.com/maps/dir/140+West+Washington+Street+%23504,+Louisville,+KY,+USA/Suite+100,+722+West+Main+Street,+Louisville,+KY,+USA/data=!4m14!4m13!1m5!1m1!19sIh8aHQoWChQKEgm_9SNsvHJpiBFIy9Qg7-0MthIDNTA0!2m2!1d-85.752860599999991!2d38.256633699999995!1m5!1m1!19sChIJ5a7BRqFyaYgRPzmuJDYXUtY!2m2!1d-85.762591!2d38.2570142!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default",
-        bookingUrl: "https://pursuitspirits.checkfront.com/reserve/booking/FCXN-101226",
-        bookingLabel: "Pursuit Booking Pass",
-        cancellation: "Refunds available until 48 hours before start (before Wed, Dec 16 at 4:00 PM EST).",
-        notes: "Arrive 10 minutes early; complete waiver prior to arrival. Optional post-session drink at Trial + Error lounge; paid street/garage parking.",
-        notableBourbons: [
-          "Pursuit Series Bourbon & Rye expressions",
-          "Custom Barrel Pick & Fill-Your-Own-Bottle selection"
-        ]
-      },
-      {
-        id: "bbco",
-        shortTab: "Bardstown Bourbon Co",
-        day: "Sat Dec 19",
-        dateDisplay: "Saturday, December 19, 2026 (Lofted Spirits VIP Request)",
-        time: "10:00 AM Tour / 11:30 AM Lunch Slot Requested",
-        sortOrder: 70,
-        title: "Bardstown Bourbon Company (Lofted Spirits VIP)",
-        category: "VIP Tour & Lunch",
-        status: "Slot Requested (10:00 AM / 11:30 AM)",
-        party: "2 Guests (Andrew Strawbridge & John)",
-        confirmation: "Lofted Spirits VIP Thread (Elizabeth Fox / Jennifer Reda)",
-        address: "1500 Parkway Drive, Bardstown, KY 40004",
-        driveFromBase: "54 min (45.3 mi) from 140 W Washington St #504",
-        driveFromBaseUrl: "https://www.google.com/maps/dir/140+West+Washington+Street+%23504,+Louisville,+KY,+USA/Bardstown+Bourbon+Company,+1500+Parkway+Drive,+Bardstown,+KY,+United+States/data=!4m14!4m13!1m5!1m1!19sIh8aHQoWChQKEgm_9SNsvHJpiBFIy9Qg7-0MthIDNTA0!2m2!1d-85.752860599999991!2d38.256633699999995!1m5!1m1!19sChIJHaaY19tNaIgR4779XYsRKIo!2m2!1d-85.4097536!2d37.811645999999996!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default",
-        bookingUrl: "https://www.google.com/maps/dir/140+West+Washington+Street+%23504,+Louisville,+KY,+USA/Bardstown+Bourbon+Company,+1500+Parkway+Drive,+Bardstown,+KY,+United+States/data=!4m14!4m13!1m5!1m1!19sIh8aHQoWChQKEgm_9SNsvHJpiBFIy9Qg7-0MthIDNTA0!2m2!1d-85.752860599999991!2d38.256633699999995!1m5!1m1!19sChIJHaaY19tNaIgR4779XYsRKIo!2m2!1d-85.4097536!2d37.811645999999996!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default",
-        bookingLabel: "Drive Route (54 min)",
-        cancellation: "Subject to Lofted Spirits VIP confirmation details from Elizabeth Fox (efox@loftedspirits.com).",
-        notes: "Requested 10:00 AM VIP tour with 11:30 AM lunch following; note loft checkout is by 10:00 AM on Saturday if staying in Louisville.",
-        notableBourbons: [
-          "Bardstown Bourbon Company Origin Series (High Wheat, Bottled-in-Bond, Rye)",
-          "Collaborative & Distillery Reserve releases"
-        ]
+<dialog id="confirm">
+  <h3 id="confirm-title">Are you sure?</h3>
+  <p id="confirm-text"></p>
+  <div class="row-btns">
+    <button class="btn" value="cancel" id="confirm-no">Cancel</button>
+    <button class="btn danger" value="ok" id="confirm-yes">Confirm</button>
+  </div>
+</dialog>
+
+<input type="file" id="restore-file" accept="application/json,.json" hidden />
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =========================================================
+     CONFIG
+     Note: the passcode is a privacy screen only. Anyone who
+     views this file's source can read it and every address.
+     ========================================================= */
+  var UNLOCK_MM = 12, UNLOCK_DD = 17;   // passcode date 12/17
+  var APPROVE_CODE = "0926";             // approves agenda updates
+  var WIZARD_MS = 3000;
+  var STORE_KEY = "ky_bourbon_ledger_dec2026_v2";
+  var UNLOCK_KEY = "ky_bourbon_ledger_unlocked";
+  var TRIP_START = new Date("2026-12-17T13:30:00-05:00");
+  var TRIP_END = new Date("2026-12-19T23:59:00-05:00");
+  var TASTERS = ["John", "Andy"];
+
+  var DAYS = [
+    { id: "all", label: "All days" },
+    { id: "thu", label: "Thu 17" },
+    { id: "fri", label: "Fri 18" },
+    { id: "sat", label: "Sat 19" },
+    { id: "flex", label: "Flexible" }
+  ];
+  var DAY_NAMES = { thu: "Thursday · Dec 17", fri: "Friday · Dec 18", sat: "Saturday · Dec 19", flex: "Reserved · day to confirm" };
+
+  var BASE_DISPLAY = "140 W Washington St #504, Louisville, KY 40202";
+  var BASE_NAV = "140 W Washington St, Louisville, KY 40202";
+
+  /* mode: "walk" (Louisville, from the condo) | "drive" | "base"
+     To add a photo permanently, set image: "https://..." on a stop. */
+  var BASE_STOPS = [
+    {
+      id: "depart-indy", day: "thu", start: "2026-12-17T13:30:00-05:00", time: "1:30 PM",
+      title: "Depart Indianapolis", subtitle: "Drive to the Louisville base", cat: "transit", icon: "car",
+      mode: "drive", address: BASE_DISPLAY, nav: BASE_NAV,
+      travel: "~115 mi · ~1 hr 45 min via I-65 S · arrive ~3:15 PM", short: "Drive ~1 hr 45 min",
+      confHint: "Self-drive", policy: "No reservation or cancellation cutoff. Confirm departure time with John by 1:15 PM.",
+      tip: { warn: true, text: "Tight connection: you arrive ~3:15 PM and the Vault tasting is 3:30 PM. Leave by 1:00 PM, or drop bags after the tasting." },
+      bourbons: []
+    },
+    {
+      id: "lodging", day: "thu", start: "2026-12-17T15:15:00-05:00", time: "~3:15 PM",
+      title: "Home Base · Unit #504", subtitle: "Check-in · Thu–Sat", cat: "lodging", icon: "home",
+      mode: "base", address: BASE_DISPLAY, nav: BASE_NAV,
+      travel: "Downtown Louisville. All four Louisville stops are within about a mile.", short: "Check-in",
+      confHint: "Add host or booking code", booking: { url: "https://www.airbnb.com/trips", label: "Airbnb trips" },
+      policy: "Check the host's cancellation window before check-in to avoid non-refundable charges.",
+      bourbons: ["Nightcap pour", "Bottle-share night"]
+    },
+    {
+      id: "vault", day: "thu", start: "2026-12-17T15:30:00-05:00", time: "3:30 PM",
+      title: "The WhistlePig Vault", subtitle: "Rye tasting inside a restored 1911 bank vault", cat: "tasting", icon: "glass",
+      mode: "walk", address: "403 E Market St, Louisville, KY 40202",
+      travel: "~0.6 mi from the condo · ~13 min walk (approx.)", short: "Walk ~13 min",
+      phone: "(502) 343-7955", confHint: "Check the Tock confirmation email",
+      booking: { url: "https://www.exploretock.com/the-whistlepig-vault", label: "Tock reservation" },
+      policy: "Cancellation typically 24–48 hours before the tasting; late cancellations or no-shows may forfeit the fee per booking terms.",
+      bourbons: ["WhistlePig 10 Year Rye", "WhistlePig 12 Year Old World", "WhistlePig 15 Year Estate Oak", "The Boss Hog (Vault release)"]
+    },
+    {
+      id: "michters", day: "fri", start: "2026-12-18T09:30:00-05:00", time: "Morning",
+      title: "Michter's Fort Nelson", subtitle: "Distillery tour on Whiskey Row", cat: "distillery", icon: "barrel",
+      mode: "walk", address: "801 W Main St, Louisville, KY 40202",
+      travel: "~0.7 mi from the condo · ~15 min walk (approx.)", short: "Walk ~15 min",
+      confHint: "Check the tour ticket", booking: { url: "https://michters.com", label: "Michter's site" },
+      policy: "Tours and tastings generally need about 24 hours' notice for refunds or rescheduling. Check the ticket.",
+      tip: { warn: true, text: "Leave Michter's by about 11:00 AM to make the noon Bardstown booking. The Bar at Fort Nelson upstairs is small and books up." },
+      bourbons: ["Michter's US*1 Bourbon", "US*1 Single Barrel Rye", "US*1 Sour Mash", "10 Year Single Barrel Bourbon"]
+    },
+    {
+      id: "bardstown-fri", day: "fri", start: "2026-12-18T12:00:00-05:00", time: "12:00 PM",
+      title: "Bardstown Tour & Lunch", subtitle: "Distillery tour + lunch table", cat: "dining", icon: "fork",
+      mode: "drive", address: "Bardstown, KY 40004",
+      travel: "~40 mi · ~45–55 min south · depart Louisville by ~11:00 AM", short: "Drive ~50 min",
+      confHint: "Add tour and lunch codes",
+      policy: "Check both the tour and the lunch cancellation cutoffs (typically 24 hours ahead).",
+      tip: { warn: true, text: "Venue not set. Add the exact address below so Tesla and Waze route to the door, not downtown Bardstown. Tasting day: plan a designated driver." },
+      bourbons: ["Bottled-in-Bond pour", "High-rye bourbon", "Lunch pairing pour"]
+    },
+    {
+      id: "pursuit", day: "fri", start: "2026-12-18T15:30:00-05:00", time: "Afternoon",
+      title: "Pursuit Spirits · Whiskey Row", subtitle: "Blending experiences and a lounge with 100+ expressions", cat: "tasting", icon: "glass",
+      mode: "walk", address: "722 W Main St, Suite 100, Louisville, KY 40202",
+      travel: "~0.6 mi from the condo · ~13 min walk (approx.)", short: "Walk ~13 min · closes 6 PM",
+      confHint: "Check the reservation email", booking: { url: "https://pursuitspirits.com", label: "Pursuit Spirits" },
+      policy: "Check the booking confirmation for the exact cancellation deadline and any deposit or party-size rules.",
+      tip: { text: "Guest experiences are listed as Tue–Sat 9:30 AM–6 PM. Their production distillery is at 1700 Mellwood Ave, so confirm which location the booking is for." },
+      bourbons: ["Pursuit United Bourbon", "Pursuit United Rye", "Pursuit United Barrel Proof", "Distillery-only release"]
+    },
+    {
+      id: "rickhouse", day: "fri", start: "2026-12-18T18:00:00-05:00", time: "Evening",
+      title: "Louisville Rickhouse Whiskey Co.", subtitle: "Barrel pours inside a working bonded rickhouse · NuLu", cat: "tasting", icon: "barrel",
+      mode: "walk", address: "717 E Market St, Louisville, KY 40202",
+      travel: "~0.9 mi from the condo · ~19 min walk, or a short rideshare (approx.)", short: "Walk ~19 min · open till 9",
+      phone: "(502) 974-0464", confHint: "Check the booking email",
+      policy: "Confirm the cancellation or reschedule window on the reservation. Tasting bookings often use a 24-hour window.",
+      tip: { text: "Listed hours on Fridays are 10 AM–9 PM. In December after dark, the Uber button may be the better choice than walking." },
+      bourbons: ["Barrel-strength flight", "Single-barrel pick", "\"HAZMAT\" 140+ proof pour", "Small-batch rye"]
+    },
+    {
+      id: "bbc-vip", day: "sat", start: "2026-12-19T10:00:00-05:00", time: "10:00 AM",
+      title: "Bardstown Bourbon Co. · VIP Tour", subtitle: "By Lofted Spirits", cat: "distillery", icon: "barrel",
+      mode: "drive", address: "1500 Parkway Dr, Bardstown, KY 40004",
+      travel: "~45–55 min from the condo · depart by 8:45–9:00 AM", short: "Drive ~50 min",
+      confHint: "Check the VIP confirmation",
+      booking: { url: "https://www.bardstownbourbon.com", label: "Bardstown Bourbon Co." },
+      policy: "VIP experiences typically need 24–48 hours' notice for refunds or changes.",
+      bourbons: ["Origin Series High Wheat", "Origin Series Bottled-in-Bond", "Collaborative cask release"]
+    },
+    {
+      id: "bbc-lunch", day: "sat", start: "2026-12-19T11:30:00-05:00", time: "11:30 AM",
+      title: "Lunch at Bardstown Bourbon Co.", subtitle: "On-site restaurant, right after the VIP tour", cat: "dining", icon: "fork",
+      mode: "drive", address: "1500 Parkway Dr, Bardstown, KY 40004",
+      travel: "On site. No travel needed after the 10:00 AM tour.", short: "On site",
+      confHint: "Add table or dining code",
+      booking: { url: "https://www.bardstownbourbon.com", label: "Restaurant info" },
+      policy: "Update party size or cancel before the restaurant's cutoff (often same-day or 24 hours).",
+      bourbons: ["Featured lunch pour", "Seasonal pairing"]
+    },
+    {
+      id: "willett", day: "flex", start: null, time: "Set day",
+      title: "Willett Distillery", subtitle: "Reserved by email · family-owned since 1936", cat: "distillery", icon: "barrel",
+      mode: "drive", address: "1869 Loretto Rd, Bardstown, KY 40004",
+      travel: "~10 min from Bardstown Bourbon Co. · ~45–55 min from Louisville", short: "Drive",
+      phone: "(502) 501-9699", confHint: "Find the confirmation # in the email thread",
+      policy: "See the email confirmation for Willett's exact cancellation and refund deadline.",
+      tip: { text: "Fits well on Saturday after the 11:30 lunch, about 10 minutes away. The last reservation is listed at 5:30 PM." },
+      bourbons: ["Willett Pot Still Reserve", "Johnny Drum Private Stock", "Rowan's Creek", "Willett Family Estate Rye"]
+    }
+  ];
+
+  /* =========================================================
+     AGENDA UPDATES
+     Each bundle is a reviewed set of changes found by sweeping
+     Gmail (and other sources). Refresh looks for updates.json next
+     to this page, then also checks the bundles built in below.
+     Nothing changes until it is approved with the approval code.
+     Ops: update (id + set), add (stop), remove (id).
+     ========================================================= */
+  var EMBEDDED_UPDATES = [
+    {
+      id: "gmail-2026-12-12",
+      created: "2026-12-12T09:40:00-05:00",
+      source: "Gmail sweep · Sat, Dec 12, 2026",
+      summary: "Confirmations found for 7 bookings. Most stops move to Thursday and Friday; Saturday is now checkout.",
+      changes: [
+        {
+          op: "update", id: "depart-indy", src: "Tock + Airbnb emails",
+          why: "Check-in doesn't open until 4:00 PM, so drive straight to the 3:30 PM Vault booking (it has on-site parking).",
+          set: {
+            subtitle: "Drive straight to the WhistlePig Vault", address: "403 E Market St, Louisville, KY 40202", nav: "403 E Market St, Louisville, KY 40202",
+            travel: "~115 mi · ~1 hr 45 min via I-65 S · arrive ~3:15 PM", short: "Drive ~1 hr 45 min to the Vault",
+            tip: { warn: true, text: "Leave by 1:30 PM. Airbnb check-in isn't until 4:00 PM, so park at the Vault and check in later." }
+          }
+        },
+        {
+          op: "update", id: "vault", src: "Tock confirmation · Dec 10",
+          why: "Confirmed: Bank Lobby Bar, party of 2, 3:30 PM, with up to 75 minutes of bar service.",
+          set: {
+            subtitle: "Bank Lobby Bar · party of 2 · up to 75 min of bar service", mode: "drive",
+            short: "Drive in · park on site", travel: "Coming straight from Indianapolis. On-site parking on the west side along Preston St. ~0.6 mi from the condo.",
+            conf: "TOCK-R-J54J7BXI",
+            policy: "You can cancel any time before the reservation, but they ask for at least 24 hours' notice.",
+            tip: { text: "Arrive 10 minutes early with a 21+ ID. Questions: thevault@whistlepigrye.com" }
+          }
+        },
+        {
+          op: "update", id: "lodging", src: "Airbnb receipt · Dec 1",
+          why: "Check-in is after 4:00 PM Thursday; checkout is by 10:00 AM Saturday.",
+          set: {
+            start: "2026-12-17T16:00:00-05:00", time: "After 4 PM",
+            subtitle: "Steps to Whiskey Row · Historic 3BR Loft · host Madison", short: "Check-in 4 PM · out by 10 AM Sat",
+            conf: "HMHWKYHEPK",
+            policy: "Free cancellation until 4:00 PM on Dec 12. After that, cancelling before the 4:00 PM check-in on Dec 17 gets a partial refund. Checkout by 10:00 AM Saturday.",
+            tip: { text: "Easiest check-in window: 5:45–6:15 PM between Rickhouse and Michter's, or after dinner. Move the car from the Vault lot when you do." }
+          }
+        },
+        {
+          op: "update", id: "rickhouse", src: "Xola purchase confirmation · Dec 10",
+          why: "Booked a Premium Tasting on Thursday at 5:00 PM, not Friday evening.",
+          set: {
+            day: "thu", start: "2026-12-17T17:00:00-05:00", time: "5:00 PM",
+            title: "Louisville Rickhouse · Premium Tasting", subtitle: "45-minute guided tasting for 2 (5:00–5:45 PM) · Glencairns included",
+            short: "Walk ~8 min from the Vault", travel: "~0.3 mi east of the Vault on Market St · ~8 min walk (approx.)",
+            conf: "053922", phone: "(615) 669-0083", booking: { url: "https://www.louisvillerickhouse.com", label: "Rickhouse site" },
+            policy: "Full refund 48+ hours ahead; 50% refund 24–48 hours ahead; no refund within 24 hours.",
+            tip: { warn: true, text: "Arrive by 4:50 PM with a driver's license. The Vault's 75-minute window ends around 4:45, so leave on time." }
+          }
+        },
+        {
+          op: "update", id: "michters", src: "Resy · changed twice on Dec 10",
+          why: "This is a Thursday 6:30 PM table at The Bar at Fort Nelson (moved 4:00 → 6:00 → 6:30 PM), not a Friday morning tour.",
+          set: {
+            day: "thu", start: "2026-12-17T18:30:00-05:00", time: "6:30 PM",
+            title: "Michter's · The Bar at Fort Nelson", subtitle: "Resy table for 2 · cocktail bar at Fort Nelson",
+            short: "Uber ~10 min from Rickhouse", travel: "~1.5 mi west of Rickhouse, so Uber is easiest (approx.). ~0.7 mi walk back to the condo.",
+            phone: "(502) 389-4290", conf: "Resy · Andrew Strawbridge",
+            booking: { url: "https://michters.com/fortnelson/", label: "Michter's Fort Nelson" },
+            policy: "Free cancellation before Wed, Dec 16 at 6:00 PM. After that, $15 + tax per guest.",
+            tip: null
+          }
+        },
+        {
+          op: "update", id: "bbc-vip", src: "Email with Lofted Spirits · Dec 11",
+          why: "Jennifer Reda and Elizabeth Fox set up a VIP tour on Friday; you chose 10:00 AM over noon.",
+          set: {
+            day: "fri", start: "2026-12-18T10:00:00-05:00", time: "10:00 AM",
+            subtitle: "VIP tour arranged by Lofted Spirits (Jennifer Reda & Elizabeth Fox)",
+            travel: "~45–55 min from the condo · leave by ~8:50 AM", conf: "", confHint: "Pending: watch for the Lofted Spirits confirmation email",
+            tip: { warn: true, text: "Elizabeth said she'd send a confirmation email with full details. It hadn't arrived as of Dec 12." }
+          }
+        },
+        {
+          op: "update", id: "bbc-lunch", src: "Email with Lofted Spirits · Dec 11",
+          why: "Lunch follows the 10:00 AM tour at 11:30 AM on Friday.",
+          set: { day: "fri", start: "2026-12-18T11:30:00-05:00", time: "11:30 AM", confHint: "Pending: part of the Lofted Spirits booking" }
+        },
+        {
+          op: "remove", id: "bardstown-fri", src: "Email with Lofted Spirits · Dec 11",
+          why: "Replaced by the 10:00 AM VIP tour with 11:30 AM lunch. You were offered noon and picked 10:00 instead."
+        },
+        {
+          op: "update", id: "willett", src: "Resy confirmation · Dec 10",
+          why: "Confirmed: The Bar at Willett, Friday at 2:00 PM, dining room for 2. An earlier Dec 10 booking was cancelled.",
+          set: {
+            day: "fri", start: "2026-12-18T14:00:00-05:00", time: "2:00 PM",
+            title: "The Bar at Willett", subtitle: "Resy · dining room for 2", short: "~10 min from Bardstown Bourbon Co.",
+            phone: "(502) 507-9396", conf: "Resy · Andrew Strawbridge",
+            booking: { url: "https://www.thebaratwillett.com", label: "The Bar at Willett" },
+            policy: "Free cancellation before Fri, Dec 18 at 1:00 PM. After that, $20 + tax per guest. The table is held 15 minutes, so call if you're running late.",
+            tip: { warn: true, text: "Leave by 3:00 PM to make Pursuit at 4:00 in Louisville. Settle on a designated driver for that drive." }
+          }
+        },
+        {
+          op: "update", id: "pursuit", src: "Pursuit booking receipt · Dec 10",
+          why: "Booked The Whole Shebang on Friday, 4:00–5:30 PM.",
+          set: {
+            start: "2026-12-18T16:00:00-05:00", time: "4:00 PM", mode: "drive",
+            subtitle: "The Whole Shebang! Tasting + barrel pick + fill your own bottle · 4:00–5:30 PM",
+            short: "Drive back from Bardstown · paid parking", travel: "~45–55 min from Willett. Leave by 3:00 PM. Paid street parking and garages only.",
+            conf: "FCXN-101226",
+            policy: "Refunds are available until 48 hours before the start (4:00 PM Wed, Dec 16).",
+            tip: { warn: true, text: "Everyone in the party must sign the waiver before arriving (link in the booking email). Arrive 10 minutes early. Trial + Error, the basement cocktail lounge, is on site." }
+          }
+        },
+        {
+          op: "add", src: "Airbnb receipt · Dec 1",
+          why: "Airbnb checkout is by 10:00 AM Saturday. No other Saturday bookings were found.",
+          stop: {
+            id: "checkout", day: "sat", start: "2026-12-19T10:00:00-05:00", time: "10:00 AM",
+            title: "Check out & drive home", subtitle: "Airbnb checkout by 10:00 AM", cat: "transit", icon: "car",
+            mode: "drive", address: "Indianapolis, IN", travel: "~115 mi · ~1 hr 45 min via I-65 N", short: "Checkout by 10 AM",
+            confHint: "", policy: "Checkout by 10:00 AM Saturday (Airbnb).", bourbons: []
+          }
+        }
+      ]
+    }
+  ];
+
+  var FIELD_LABELS = {
+    day: "Day", time: "Time", title: "Name", subtitle: "Details", address: "Address", mode: "Getting there",
+    conf: "Conf #", phone: "Phone", policy: "Cutoff", travel: "Travel", tip: "Note", confHint: "Conf note"
+  };
+  var HIDDEN_FIELDS = { start: 1, short: 1, nav: 1, booking: 1, cat: 1, icon: 1 };
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  var _stops = null;
+  function stops() {
+    if (_stops) return _stops;
+    var list = clone(BASE_STOPS);
+    (state.approved || []).forEach(function (b) { list = applyBundle(list, b); });
+    var order = { thu: 0, fri: 1, sat: 2, flex: 3 };
+    list.sort(function (a, b) {
+      if (order[a.day] !== order[b.day]) return order[a.day] - order[b.day];
+      if (!a.start) return 1; if (!b.start) return -1;
+      return new Date(a.start) - new Date(b.start);
+    });
+    _stops = list;
+    return list;
+  }
+  function applyBundle(list, bundle) {
+    (bundle.changes || []).forEach(function (c) {
+      if (c.op === "remove") list = list.filter(function (s) { return s.id !== c.id; });
+      else if (c.op === "add" && c.stop && !list.some(function (s) { return s.id === c.stop.id; })) list.push(clone(c.stop));
+      else if (c.op === "update") {
+        list.forEach(function (s) { if (s.id === c.id) Object.keys(c.set || {}).forEach(function (k) { s[k] = c.set[k]; }); });
       }
-    ];
+    });
+    return list;
+  }
+  function invalidate() { _stops = null; }
 
-    function loadState() {
+  var ICONS = {
+    car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 13l2-6a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 7l2 6v4a1 1 0 0 1-1 1h-1M4 18H3v-5h18"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
+    glass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12l-1.3 10.2A3 3 0 0 1 13.7 17h-3.4a3 3 0 0 1-3-2.8L6 4z"/><path d="M6.7 9.5h10.6M9 20h6"/></svg>',
+    barrel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10c1.7 2.6 2.5 5.6 2.5 9S18.7 18.4 17 21H7c-1.7-2.6-2.5-5.6-2.5-9S5.3 5.6 7 3z"/><path d="M5 8h14M5 16h14M10 3v18M14 3v18"/></svg>',
+    fork: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2 1.5-3 4-3 7v3h3"/></svg>',
+    walk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="1.8"/><path d="M10 21l2-6 3 3v3M9 11l1.5-4 3 1.5 2 3.5M10.5 7L8 9v3"/></svg>',
+    nav: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>',
+    map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
+    ride: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="3"/><path d="M7 17v2M17 17v2M3 12h18"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg>',
+    photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>'
+  };
+
+  /* =========================================================
+     STATE (saved in this browser only)
+     ========================================================= */
+  function defaults() {
+    return { view: "itinerary", day: "all", font: 0, taster: "all", pours: {}, notes: {}, conf: {}, addr: {}, photos: {}, approved: [], dismissed: [] };
+  }
+  function load() {
+    var d = defaults();
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        var s = JSON.parse(raw);
+        Object.keys(d).forEach(function (k) { if (s && s[k] !== undefined) d[k] = s[k]; });
+      }
+    } catch (e) {}
+    return d;
+  }
+  var state = load();
+  var saveTimer = null;
+  function save(immediate) {
+    clearTimeout(saveTimer);
+    var write = function () { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} };
+    if (immediate) write(); else saveTimer = setTimeout(write, 250);
+  }
+  window.addEventListener("pagehide", function () { save(true); });
+
+  /* =========================================================
+     HELPERS
+     ========================================================= */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function uid() { return Math.random().toString(36).slice(2, 9); }
+  function byId(id) { var l = stops(); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+  function navAddr(s) { return (state.addr[s.id] || "").trim() || s.nav || s.address; }
+  function confOf(s) { var u = state.conf[s.id]; return (u !== undefined && u !== null && u !== "") ? u : (s.conf || ""); }
+  function photoOf(s) { return state.photos[s.id] || s.image || ""; }
+  function safeUrl(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
+  function isApple() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function telHref(p) { return "tel:" + String(p).replace(/[^\d+]/g, ""); }
+
+  var toastTimer;
+  function toast(msg) {
+    var el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+  }
+  function copyText(text, msg) {
+    var done = function () { toast(msg || "Copied"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  function askConfirm(title, text) {
+    var dlg = $("#confirm");
+    $("#confirm-title").textContent = title;
+    $("#confirm-text").textContent = text;
+    return new Promise(function (resolve) {
+      if (!dlg.showModal) { resolve(window.confirm(title + "\n\n" + text)); return; }
+      var yes = $("#confirm-yes"), no = $("#confirm-no");
+      function finish(v) { yes.onclick = no.onclick = null; dlg.onclose = null; if (dlg.open) dlg.close(); resolve(v); }
+      yes.onclick = function () { finish(true); };
+      no.onclick = function () { finish(false); };
+      dlg.onclose = function () { finish(false); };
+      dlg.showModal();
+    });
+  }
+
+  /* =========================================================
+     NAVIGATION LINKS
+     ========================================================= */
+  var enc = encodeURIComponent;
+  var LINKS = {
+    google: function (a, walk) { return "https://www.google.com/maps/dir/?api=1&destination=" + enc(a) + "&travelmode=" + (walk ? "walking" : "driving"); },
+    apple: function (a, walk) { return "https://maps.apple.com/?daddr=" + enc(a) + "&dirflg=" + (walk ? "w" : "d"); },
+    waze: function (a) { return "https://waze.com/ul?q=" + enc(a) + "&navigate=yes"; },
+    uber: function (a) { return "https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff%5Bformatted_address%5D=" + enc(a); },
+    photos: function (s) { return "https://www.google.com/maps/search/?api=1&query=" + enc(s.title + " " + s.address); }
+  };
+
+  /* Tesla has no public web link for sending a destination.
+     The supported route is the phone share sheet: share the
+     address and pick the Tesla app, which sends it to the car. */
+  function sendToTesla(s) {
+    var a = navAddr(s);
+    if (navigator.share) {
+      navigator.share({ text: a }).catch(function (e) {
+        if (e && e.name !== "AbortError") copyText(a, "Address copied. Paste it into Navigate in the Tesla app.");
+      });
+    } else {
+      copyText(a, "Address copied. Paste it into Navigate in the Tesla app.");
+    }
+  }
+  function quickGo(s) {
+    var a = navAddr(s);
+    var url = s.mode === "walk" ? (isApple() ? LINKS.apple(a, true) : LINKS.google(a, true)) : LINKS.waze(a);
+    window.open(url, "_blank", "noopener");
+  }
+
+  /* =========================================================
+     LOCK
+     ========================================================= */
+  function unlock() {
+    $("#lock").hidden = true;
+    $("#app").hidden = false;
+    $("#tabbar").hidden = false;
+    try { sessionStorage.setItem(UNLOCK_KEY, "1"); } catch (e) {}
+    applyFont();
+    render();
+    fetchRemote().then(function () { if (state.view === "itinerary" && !$("#app").hidden) renderItinerary(); });
+    var h = decodeURIComponent(location.hash.slice(1));
+    if (h && byId(h)) { history.replaceState(null, "", location.pathname + location.search); openSheet(h); }
+  }
+  function lock() {
+    closeSheet();
+    try { sessionStorage.removeItem(UNLOCK_KEY); } catch (e) {}
+    $("#app").hidden = true;
+    $("#tabbar").hidden = true;
+    $("#lock").hidden = false;
+    clearDate();
+  }
+
+  /* Passcode: MM / DD boxes, auto-advance between them */
+  var mmEl = $("#mm"), ddEl = $("#dd"), wizardBusy = false;
+  function clearDate() { mmEl.value = ""; ddEl.value = ""; $("#lock-err").textContent = ""; setTimeout(function () { mmEl.focus(); }, 30); }
+  function digitsOnly(el) { var v = el.value.replace(/\D/g, "").slice(0, 2); if (v !== el.value) el.value = v; return v; }
+  mmEl.addEventListener("input", function () { if (digitsOnly(mmEl).length === 2) ddEl.focus(); });
+  ddEl.addEventListener("input", function () {
+    if (digitsOnly(ddEl).length === 2 && mmEl.value.length === 2) tryUnlock();
+  });
+  ddEl.addEventListener("keydown", function (e) { if (e.key === "Backspace" && !ddEl.value) { mmEl.focus(); } });
+  $("#lock-form").addEventListener("submit", function (e) { e.preventDefault(); tryUnlock(); });
+
+  function tryUnlock() {
+    if (wizardBusy) return;
+    var mm = mmEl.value, dd = ddEl.value;
+    if (!mm || !dd) { $("#lock-err").textContent = "Enter both the month and the day."; return; }
+    if (Number(mm) === UNLOCK_MM && Number(dd) === UNLOCK_DD) { mmEl.blur(); ddEl.blur(); clearDate(); unlock(); }
+    else showWizard();
+  }
+  function showWizard() {
+    wizardBusy = true;
+    mmEl.blur(); ddEl.blur();
+    var w = $("#wizard");
+    var img = $("#wizard-img");
+    if (img && (!img.complete || !img.naturalWidth)) wizardFallback();
+    w.hidden = false;
+    w.classList.remove("run"); void w.offsetWidth; w.classList.add("run");
+    setTimeout(function () {
+      w.hidden = true; w.classList.remove("run");
+      wizardBusy = false;
+      clearDate();
+    }, WIZARD_MS);
+  }
+  /* If wizard.jpg isn't uploaded next to this page, show the built-in drawing */
+  function wizardFallback() {
+    var img = $("#wizard-img");
+    if (img) img.remove();
+    $("#wizard-svg").removeAttribute("hidden");
+    $("#wizard-credit").hidden = true;
+  }
+  (function () {
+    var img = $("#wizard-img");
+    if (!img) return;
+    if (img.complete && !img.naturalWidth) wizardFallback();
+    else img.addEventListener("error", wizardFallback);
+  })();
+
+  /* =========================================================
+     RENDER: SHELL
+     ========================================================= */
+  var FONT_NAMES = ["Standard", "Large", "XL"];
+  function applyFont() {
+    document.body.classList.remove("fs-1", "fs-2");
+    if (state.font === 1) document.body.classList.add("fs-1");
+    if (state.font === 2) document.body.classList.add("fs-2");
+    $("#fs-down").disabled = state.font <= 0;
+    $("#fs-up").disabled = state.font >= 2;
+  }
+  function stepFont(d) {
+    var n = Math.max(0, Math.min(2, state.font + d));
+    if (n === state.font) return;
+    state.font = n; applyFont(); save(); toast("Text size: " + FONT_NAMES[n]);
+  }
+  $("#fs-down").addEventListener("click", function () { stepFont(-1); });
+  $("#fs-up").addEventListener("click", function () { stepFont(1); });
+  function statusText() {
+    var now = new Date();
+    if (now < TRIP_START) {
+      var days = Math.ceil((TRIP_START - now) / 86400000);
+      return days <= 1 ? "Starts tomorrow" : "In " + days + " days";
+    }
+    if (now <= TRIP_END) {
+      var d = now.getDate();
+      return "Trip day " + Math.max(1, Math.min(3, d - 16)) + " of 3";
+    }
+    return "Trip complete";
+  }
+  function render() {
+    $("#status-chip").textContent = statusText();
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) {
+      var on = t.getAttribute("data-view") === state.view;
+      t.classList.toggle("on", on);
+      if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
+    });
+    if (state.view === "tastings") renderTastings();
+    else if (state.view === "more") renderMore();
+    else renderItinerary();
+  }
+  $("#tabbar").addEventListener("click", function (e) {
+    var t = e.target.closest("[data-view]");
+    if (!t) return;
+    state.view = t.getAttribute("data-view");
+    save(); render(); window.scrollTo(0, 0);
+  });
+
+  /* =========================================================
+     RENDER: ITINERARY
+     ========================================================= */
+  function pourCount(id) { return (state.pours[id] || []).length; }
+  function thumbHtml(s) {
+    var p = safeUrl(photoOf(s));
+    return '<span class="thumb cat-' + s.cat + '">' + (p ? '<img src="' + esc(p) + '" alt="" loading="lazy" onerror="this.remove()">' : ICONS[s.icon]) + "</span>";
+  }
+  function rowHtml(s) {
+    var n = pourCount(s.id);
+    var hasConf = !!confOf(s).trim();
+    var needsConf = !hasConf && s.cat !== "transit";
+    var meta = esc(s.short) + (n ? " · " + n + " pour" + (n > 1 ? "s" : "") : "") + (needsConf ? ' · <span class="warn">add conf #</span>' : "");
+    return '<article class="row">' +
+      '<button class="row-main" data-open="' + s.id + '">' +
+        '<span class="row-time">' + esc(s.time) + "</span>" + thumbHtml(s) +
+        '<span class="row-body"><span class="row-title">' + esc(s.title) + '</span><span class="row-meta">' + meta + "</span></span>" +
+      "</button>" +
+      '<button class="go" data-go="' + s.id + '" aria-label="' + (s.mode === "walk" ? "Walking" : "Driving") + " directions to " + esc(s.title) + '">' + (s.mode === "walk" ? ICONS.walk : ICONS.nav) + "</button>" +
+    "</article>";
+  }
+  function nextStop() {
+    var now = Date.now();
+    var timed = stops().filter(function (s) { return s.start; });
+    for (var i = 0; i < timed.length; i++) {
+      if (new Date(timed[i].start).getTime() > now - 45 * 60000) return timed[i];
+    }
+    return null;
+  }
+  function nextHtml() {
+    var now = new Date();
+    var s = nextStop();
+    if (!s) {
+      var total = stops().reduce(function (a, x) { return a + pourCount(x.id); }, 0);
+      return '<section class="next cat-tasting"><div class="next-inner"><div class="eyebrow">Trip complete</div><h2>' + total + " pours logged</h2>" +
+        '<div class="actions"><button class="btn primary" data-view-jump="tastings">See the rankings</button></div></div></section>';
+    }
+    var label = now < TRIP_START ? "First up · " + statusText().toLowerCase() : "Next up";
+    var goLabel = s.mode === "walk" ? "Walk there" : "Navigate";
+    return '<section class="next cat-' + s.cat + '"><span class="bg-icon">' + ICONS[s.icon] + '</span><div class="next-inner">' +
+      '<div class="eyebrow">' + esc(label) + "</div><h2>" + esc(s.title) + '</h2><div class="sub">' + esc(DAY_NAMES[s.day].split(" · ")[0]) + " · " + esc(s.time) + " · " + esc(s.short) + "</div>" +
+      '<div class="actions"><button class="btn primary" data-go="' + s.id + '">' + (s.mode === "walk" ? ICONS.walk : ICONS.nav) + goLabel + '</button><button class="btn" data-open="' + s.id + '">Details</button></div>' +
+      "</div></section>";
+  }
+  function renderItinerary() {
+    var pending = pendingBundles(EMBEDDED_UPDATES.concat(remoteBundles)).filter(function (b) { return state.dismissed.indexOf(b.id) < 0; });
+    var nChanges = pending.reduce(function (a, b) { return a + (b.changes || []).length; }, 0);
+    var html = pending.length ? '<button class="banner" data-review><span class="dot"></span><span><b>' + nChanges + ' agenda update' + (nChanges === 1 ? '' : 's') + ' found</b><span>' + esc(pending[0].source) + '</span></span><span class="cta">Review ›</span></button>' : "";
+    html += nextHtml();
+    var hasFlex = stops().some(function (s) { return s.day === "flex"; });
+    if (!hasFlex && state.day === "flex") state.day = "all";
+    html += '<div class="pills" role="group" aria-label="Filter by day">' + DAYS.filter(function (d) { return d.id !== "flex" || hasFlex; }).map(function (d) {
+      return '<button class="pill' + (state.day === d.id ? " on" : "") + '" data-day="' + d.id + '" aria-pressed="' + (state.day === d.id) + '">' + d.label + "</button>";
+    }).join("") + "</div>";
+    ["thu", "fri", "sat", "flex"].forEach(function (g) {
+      if (state.day !== "all" && state.day !== g) return;
+      var list = stops().filter(function (s) { return s.day === g; });
+      if (!list.length) return;
+      html += '<h2 class="day-h">' + DAY_NAMES[g] + '</h2><div class="timeline">' + list.map(rowHtml).join("") + "</div>";
+    });
+    $("#view").innerHTML = html;
+  }
+
+  /* =========================================================
+     RENDER: TASTINGS
+     ========================================================= */
+  function allPours() {
+    var out = [];
+    stops().forEach(function (s) { (state.pours[s.id] || []).forEach(function (p) { out.push({ s: s, p: p }); }); });
+    return out;
+  }
+  function avg(list) {
+    if (!list.length) return "–";
+    return Math.round(list.reduce(function (a, x) { return a + (Number(x.p.overall) || 0); }, 0) / list.length);
+  }
+  function renderTastings() {
+    var all = allPours();
+    var f = state.taster;
+    var list = all.filter(function (x) { return f === "all" || x.p.taster === f; })
+      .sort(function (a, b) { return (Number(b.p.overall) || 0) - (Number(a.p.overall) || 0); });
+    var html = '<div class="seg" role="group" aria-label="Filter by taster">' + ["all"].concat(TASTERS).map(function (t) {
+      return '<button class="' + (f === t ? "on" : "") + '" data-taster-filter="' + t + '" aria-pressed="' + (f === t) + '">' + (t === "all" ? "Both" : t) + "</button>";
+    }).join("") + "</div>";
+    html += '<div class="stats">' +
+      '<div class="stat"><b>' + all.length + "</b><span>Pours</span></div>" +
+      '<div class="stat"><b>' + avg(all.filter(function (x) { return x.p.taster === "John"; })) + "</b><span>John avg</span></div>" +
+      '<div class="stat"><b>' + avg(all.filter(function (x) { return x.p.taster === "Andy"; })) + "</b><span>Andy avg</span></div></div>";
+    if (!list.length) {
+      html += '<div class="empty">No pours logged yet.<br>Open a stop and tap a bourbon to start its tasting card.</div>';
+    } else {
+      html += list.map(function (x, i) {
+        return '<button class="rank" data-open="' + x.s.id + '"><span class="n">' + (i + 1) + '</span><span class="body"><div class="t">' + esc(x.p.name || "Unnamed pour") +
+          '</div><div class="m">' + esc(x.p.taster) + " · " + esc(x.s.title) + " · N" + x.p.nose + " P" + x.p.palate + " F" + x.p.finish + '</div></span><span class="score">' + esc(x.p.overall) + "</span></button>";
+      }).join("");
+    }
+    $("#view").innerHTML = html;
+  }
+
+  /* =========================================================
+     RENDER: MORE
+     ========================================================= */
+  function renderMore() {
+    var applied = (state.approved || []).map(function (b) { return "<li>" + esc(b.source) + " · " + (b.changes || []).length + " changes</li>"; }).join("");
+    $("#view").innerHTML = '<div class="settings">' +
+      '<section class="block"><h3>Agenda updates</h3><p>Ask Claude to sweep your Gmail for trip bookings. New findings go into <b>updates.json</b> on GitHub; tap ↻ (top right) to review them and approve with your code.</p>' +
+        (applied ? '<ul style="margin:0 0 10px;padding-left:18px;color:var(--muted);font-size:0.86rem">' + applied + "</ul>" : "") +
+        '<div class="stack"><button class="btn wide" data-act="refresh">Check for agenda updates</button>' +
+        (applied ? '<button class="btn wide danger" data-act="undo-updates">Undo approved updates</button>' : "") + "</div></section>" +
+      '<section class="block"><h3>Share &amp; back up</h3><p>Notes and scores are saved only in this browser on this phone. Share a summary with John, or save a backup file before the trip ends.</p><div class="stack">' +
+        '<button class="btn wide" data-act="share">' + ICONS.copy + "Share trip notes</button>" +
+        '<button class="btn wide" data-act="backup">Download backup (.json)</button>' +
+        '<button class="btn wide" data-act="restore">Restore from backup</button></div></section>' +
+      '<section class="block"><h3>Privacy</h3><p>The passcode only hides the screen. If this page is public on GitHub, anyone can read the addresses in its source.</p><div class="stack">' +
+        '<button class="btn wide" data-act="lock">Lock now</button>' +
+        '<button class="btn wide danger" data-act="reset">Reset all notes &amp; scores</button></div></section>' +
+    "</div>";
+  }
+  function tripSummary() {
+    var lines = ["Bourbon Trail Ledger · Dec 17–19, 2026 · John & Andy", ""];
+    stops().forEach(function (s) {
+      lines.push(s.title + " (" + DAY_NAMES[s.day].split(" · ")[0] + ", " + s.time + ")");
+      lines.push("  " + navAddr(s));
+      if (confOf(s).trim()) lines.push("  Conf #: " + confOf(s).trim());
+      (state.pours[s.id] || []).forEach(function (p) {
+        lines.push("  • " + (p.name || "Pour") + " (" + p.taster + "): " + p.overall + "/100 · N" + p.nose + " P" + p.palate + " F" + p.finish + (p.notes ? " · " + p.notes : ""));
+      });
+      if ((state.notes[s.id] || "").trim()) lines.push("  Notes: " + state.notes[s.id].trim());
+      lines.push("");
+    });
+    return lines.join("\n");
+  }
+  function moreAction(act) {
+    if (act === "refresh") { refreshAgenda(true); return; }
+    if (act === "undo-updates") {
+      askConfirm("Undo approved updates?", "The agenda goes back to the original plan. Your notes, scores and confirmation numbers you typed stay. You can approve the updates again from ↻.").then(function (ok) {
+        if (!ok) return;
+        state.approved = []; state.dismissed = []; invalidate(); save(true); render(); toast("Agenda restored to the original plan");
+      });
+      return;
+    }
+    if (act === "share") {
+      var text = tripSummary();
+      if (navigator.share) navigator.share({ title: "Bourbon Trail Ledger", text: text }).catch(function () {});
+      else copyText(text, "Trip notes copied");
+    } else if (act === "backup") {
+      var blob = new Blob([JSON.stringify({ app: "bourbon-ledger", version: 2, saved: new Date().toISOString(), state: state }, null, 2)], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "bourbon-ledger-backup.json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      toast("Backup downloaded");
+    } else if (act === "restore") {
+      $("#restore-file").click();
+    } else if (act === "lock") {
+      lock();
+    } else if (act === "reset") {
+      askConfirm("Reset notes & scores?", "This clears every pour, score, note, confirmation number, custom address and photo saved in this browser. The itinerary itself stays.").then(function (ok) {
+        if (!ok) return;
+        var keep = { view: state.view, font: state.font, approved: state.approved, dismissed: state.dismissed };
+        state = defaults(); state.view = keep.view; state.font = keep.font; state.approved = keep.approved; state.dismissed = keep.dismissed;
+        invalidate();
+        save(true); render(); toast("Notes & scores reset");
+      });
+    }
+  }
+  $("#restore-file").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { entries: {} };
-        return JSON.parse(raw);
-      } catch (e) {
-        return { entries: {} };
-      }
+        var data = JSON.parse(reader.result);
+        var s = data && data.state;
+        if (!s || typeof s.pours !== "object") throw new Error("bad");
+        var d = defaults();
+        Object.keys(d).forEach(function (k) { if (s[k] !== undefined) d[k] = s[k]; });
+        state = d; invalidate(); save(true); applyFont(); render(); toast("Backup restored");
+      } catch (e) { toast("That file isn't a Bourbon Ledger backup"); }
+    };
+    reader.readAsText(file);
+  });
+
+  /* View-level clicks */
+  $("#view").addEventListener("click", function (e) {
+    var t;
+    if ((t = e.target.closest("[data-day]"))) { state.day = t.getAttribute("data-day"); save(); renderItinerary(); return; }
+    if ((t = e.target.closest("[data-go]"))) { quickGo(byId(t.getAttribute("data-go"))); return; }
+    if ((t = e.target.closest("[data-open]"))) { openSheet(t.getAttribute("data-open")); return; }
+    if ((t = e.target.closest("[data-taster-filter]"))) { state.taster = t.getAttribute("data-taster-filter"); save(); renderTastings(); return; }
+    if ((t = e.target.closest("[data-font]"))) { state.font = Number(t.getAttribute("data-font")); applyFont(); save(); renderMore(); return; }
+    if ((t = e.target.closest("[data-act]"))) { moreAction(t.getAttribute("data-act")); return; }
+    if (e.target.closest("[data-review]")) { refreshAgenda(true); return; }
+    if ((t = e.target.closest("[data-view-jump]"))) { state.view = t.getAttribute("data-view-jump"); save(); render(); }
+  });
+
+  /* =========================================================
+     STOP SHEET
+     ========================================================= */
+  var current = null;
+  var lastFocus = null;
+
+  function navLink(href, label, icon, primary) {
+    return '<a class="btn' + (primary ? " primary" : "") + '" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + icon + label + "</a>";
+  }
+  function teslaBtn(primary) {
+    return '<button class="btn' + (primary ? " primary" : "") + '" data-tesla>' + ICONS.bolt + "Send to Tesla</button>";
+  }
+  function navBlockHtml(s) {
+    var a = navAddr(s);
+    var walkRow = '<div class="nav-grid">' + navLink(LINKS.apple(a, true), "Apple Maps", ICONS.walk, true) + navLink(LINKS.google(a, true), "Google Maps", ICONS.walk, true) + "</div>";
+    var driveRow = function (primary) {
+      return '<div class="nav-grid">' + teslaBtn(primary) + navLink(LINKS.waze(a), "Waze", ICONS.nav, primary) + "</div>";
+    };
+    var html = '<section class="block" id="nav-block">';
+    if (s.mode === "walk") {
+      html += "<h3>Walk there</h3>" + walkRow +
+        "<h3>Ride or drive</h3>" + '<div class="nav-grid">' + navLink(LINKS.uber(a), "Uber", ICONS.ride) + navLink(LINKS.waze(a), "Waze", ICONS.nav) + teslaBtn(false) + "</div>";
+    } else if (s.mode === "base") {
+      html += "<h3>Walk back</h3>" + walkRow + "<h3>Drive back</h3>" + driveRow(false);
+    } else {
+      html += "<h3>Drive there</h3>" + driveRow(true) +
+        "<h3>Other maps</h3>" + '<div class="nav-grid">' + navLink(LINKS.apple(a, false), "Apple Maps", ICONS.map) + navLink(LINKS.google(a, false), "Google Maps", ICONS.map) + "</div>";
+    }
+    html += '<div class="nav-note">' + esc(s.travel) + "</div>";
+    if (s.mode !== "walk") html += '<div class="nav-note">Send to Tesla opens your phone\'s share sheet. Pick the Tesla app and the address goes to the car.</div>';
+    return html + "</section>";
+  }
+  function poursHtml(s) {
+    var list = state.pours[s.id] || [];
+    return list.map(function (p) {
+      return '<div class="pour" data-pid="' + p.id + '">' +
+        '<div class="pour-top"><input type="text" data-f="name" value="' + esc(p.name) + '" placeholder="Bourbon or pour" aria-label="Pour name">' +
+        '<button class="icon-btn" data-delpour="' + p.id + '" aria-label="Delete this pour">' + ICONS.trash + "</button></div>" +
+        '<div class="seg" role="group" aria-label="Who tasted it">' + TASTERS.map(function (t) {
+          return '<button class="' + (p.taster === t ? "on" : "") + '" data-taster="' + t + '" aria-pressed="' + (p.taster === t) + '">' + t + "</button>";
+        }).join("") + "</div>" +
+        ["nose", "palate", "finish"].map(function (k) {
+          return '<label class="slider"><span>' + cap(k) + '</span><input type="range" min="1" max="10" step="1" data-f="' + k + '" value="' + Number(p[k]) + '"><output>' + Number(p[k]) + "</output></label>";
+        }).join("") +
+        '<label class="overall"><span>Overall</span><input type="number" inputmode="numeric" min="0" max="100" data-f="overall" value="' + Number(p.overall) + '"><span>/ 100</span></label>' +
+        '<textarea data-f="notes" rows="2" placeholder="Nose, palate, finish, would we buy it?">' + esc(p.notes) + "</textarea>" +
+      "</div>";
+    }).join("") + '<button class="btn ghost wide" data-addpour>+ Add a pour</button>';
+  }
+  function heroHtml(s) {
+    var p = safeUrl(photoOf(s));
+    return '<div class="hero cat-' + s.cat + '">' +
+      (p ? '<img src="' + esc(p) + '" alt="' + esc(s.title) + '" onerror="this.remove()">' : '<span class="hero-icon">' + ICONS[s.icon] + "</span>") +
+      '<div class="shade"></div><div class="grab"></div>' +
+      '<button class="close" data-close aria-label="Close">' + ICONS.close + "</button>" +
+      '<div class="text"><div class="eyebrow">' + esc(DAY_NAMES[s.day].split(" · ")[0]) + " · " + esc(cap(s.cat)) + '</div><h2 id="sheet-title">' + esc(s.title) + '</h2><div class="sub">' + esc(s.time) + " · " + esc(s.subtitle) + "</div></div></div>";
+  }
+  function renderSheet(s) {
+    var conf = confOf(s);
+    var photo = state.photos[s.id] || "";
+    var html = heroHtml(s) + '<div class="sheet-body">' + navBlockHtml(s);
+
+    if (s.tip) html += '<div class="tip' + (s.tip.warn ? " warn" : "") + '">' + esc(s.tip.text) + "</div>";
+
+    html += '<section class="block"><h3>Details</h3><dl class="facts">' +
+      "<div><dt>Address</dt><dd>" + esc(s.address) +
+        '<div class="inline-actions"><button class="mini" data-copy="addr">' + ICONS.copy + "Copy</button>" +
+        (s.phone ? '<a class="mini" href="' + telHref(s.phone) + '">' + ICONS.phone + esc(s.phone) + "</a>" : "") +
+        (s.booking ? '<a class="mini" href="' + esc(s.booking.url) + '" target="_blank" rel="noopener noreferrer">' + ICONS.link + esc(s.booking.label) + "</a>" : "") +
+      "</div></dd></div>" +
+      '<div><dt>Confirmation # <span class="flag' + (conf.trim() ? ' ok">✓ saved' : '">needs entry') + '</span></dt><dd><input type="text" id="f-conf" value="' + esc(conf) + '" placeholder="' + esc(s.confHint) + '" aria-label="Confirmation number"></dd></div>' +
+      "<div><dt>Cancellation &amp; refund cutoff</dt><dd>" + esc(s.policy) + "</dd></div>" +
+    "</dl></section>";
+
+    if (s.bourbons.length) {
+      html += '<section class="block"><h3>On the shelf</h3><div class="chips">' + s.bourbons.map(function (b) {
+        return '<button class="chip" data-chip="' + esc(b) + '">' + esc(b) + "</button>";
+      }).join("") + '</div><div class="chips-hint">Tap one to start a tasting card for it.</div></section>';
     }
 
-    function saveState(state) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+    html += '<section class="block"><h3>Tasting log</h3><div id="pours">' + poursHtml(s) + "</div></section>";
+
+    html += '<section class="block"><h3>Trip notes</h3><textarea id="f-notes" placeholder="Timing, allocations, bottles to buy…">' + esc(state.notes[s.id] || "") + '</textarea><div class="saved" id="saved"></div></section>';
+
+    html += '<section class="block"><h3>Customize</h3>' +
+      '<label class="lbl" for="f-addr">Navigation address (overrides the default)</label><input type="text" id="f-addr" value="' + esc(state.addr[s.id] || "") + '" placeholder="' + esc(s.nav || s.address) + '">' +
+      '<label class="lbl" for="f-photo" style="margin-top:12px">Header photo (https image link)</label><input type="url" id="f-photo" value="' + esc(photo) + '" placeholder="https://…/photo.jpg" inputmode="url">' +
+      '<div class="inline-actions"><a class="mini" href="' + esc(LINKS.photos(s)) + '" target="_blank" rel="noopener noreferrer">' + ICONS.photo + "Find photos</a>" +
+      (photo ? '<button class="mini" data-clearphoto>Remove photo</button>' : "") + "</div></section>";
+
+    html += "</div>";
+    $("#panel").innerHTML = html;
+  }
+
+  function openSheet(id, fromPop) {
+    var s = byId(id);
+    if (!s) return;
+    if (!fromPop) lastFocus = document.activeElement;
+    current = id;
+    renderSheet(s);
+    var sheet = $("#sheet");
+    sheet.hidden = false;
+    document.body.classList.add("noscroll");
+    $("#panel").scrollTop = 0;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { sheet.classList.add("open"); }); });
+    if (!fromPop) history.pushState({ sheet: id }, "", "#" + id);
+    setTimeout(function () { $("#panel").focus({ preventScroll: true }); }, 50);
+  }
+  function closeSheet(fromPop) {
+    if (current === null) return;
+    current = null;
+    save(true);
+    var sheet = $("#sheet");
+    sheet.classList.remove("open");
+    document.body.classList.remove("noscroll");
+    setTimeout(function () { if (current === null) sheet.hidden = true; }, 260);
+    if (!fromPop && history.state && history.state.sheet) history.back();
+    if (!$("#app").hidden) render();
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  window.addEventListener("popstate", function (e) {
+    if (e.state && e.state.sheet && !$("#app").hidden) openSheet(e.state.sheet, true);
+    else closeSheet(true);
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && current) closeSheet(); });
+
+  function getPour(pid) {
+    var list = state.pours[current] || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === pid) return list[i];
+    return null;
+  }
+  function addPour(name) {
+    var list = state.pours[current] || (state.pours[current] = []);
+    var last = list[list.length - 1];
+    list.push({ id: uid(), taster: last ? (last.taster === "John" ? "Andy" : "John") : "John", name: name || "", nose: 8, palate: 8, finish: 8, overall: 85, notes: "" });
+    save();
+    $("#pours").innerHTML = poursHtml(byId(current));
+    var cards = document.querySelectorAll("#pours .pour");
+    var lastCard = cards[cards.length - 1];
+    if (lastCard) {
+      lastCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (!name) $("input[data-f=name]", lastCard).focus({ preventScroll: true });
     }
+    toast(name ? "Started a card for " + name : "Pour added");
+  }
+  function markSaved() {
+    var el = $("#saved");
+    if (el) el.textContent = "Saved · " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
 
-    let appState = loadState();
-    let activeTab = "overview";
-    let activeDay = "ALL";
-    let searchQuery = "";
-
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.classList.add("show");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
-    }
-
-    function copyAddress(addr) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(addr).then(() => showToast("Copied address: " + addr));
-      } else {
-        showToast("Address: " + addr);
-      }
-    }
-
-    function sendToTesla(item) {
-      const teslaPayload = `Tesla Nav Target: ${item.title} — ${item.address}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(item.address).catch(() => {});
-      }
-      showToast(`Sent to Tesla (${item.address}) & opened route`);
-      window.open(item.driveFromBaseUrl, "_blank", "noopener,noreferrer");
-    }
-
-    function getItemEntry(id) {
-      if (!appState.entries[id]) {
-        appState.entries[id] = {
-          nose: 7,
-          palate: 7,
-          finish: 7,
-          poursTried: "",
-          notes: ""
-        };
-      }
-      return appState.entries[id];
-    }
-
-    function renderNav() {
-      const nav = document.getElementById("nav-bar");
-      let html = `<button type="button" class="nav-tab ${activeTab === "overview" ? "active" : ""}" data-tab="overview">Overview &amp; Schedule</button>`;
-      TRIP_DATA.forEach(item => {
-        html += `<button type="button" class="nav-tab ${activeTab === item.id ? "active" : ""}" data-tab="${item.id}">${item.shortTab}</button>`;
+  $("#sheet").addEventListener("click", function (e) {
+    var t;
+    if (e.target.closest("[data-close]")) { closeSheet(); return; }
+    if (!current) return;
+    var s = byId(current);
+    if (e.target.closest("[data-tesla]")) { sendToTesla(s); return; }
+    if ((t = e.target.closest("[data-copy]"))) { copyText(navAddr(s), "Address copied"); return; }
+    if ((t = e.target.closest("[data-chip]"))) { addPour(t.getAttribute("data-chip")); return; }
+    if (e.target.closest("[data-addpour]")) { addPour(""); return; }
+    if ((t = e.target.closest("[data-delpour]"))) {
+      var pid = t.getAttribute("data-delpour");
+      var p = getPour(pid);
+      askConfirm("Delete this pour?", (p && p.name ? p.name : "This pour") + " and its scores will be removed.").then(function (ok) {
+        if (!ok) return;
+        state.pours[current] = (state.pours[current] || []).filter(function (x) { return x.id !== pid; });
+        save(); $("#pours").innerHTML = poursHtml(s);
       });
-      nav.innerHTML = html;
-
-      nav.querySelectorAll(".nav-tab").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeTab = btn.dataset.tab;
-          render();
-        });
-      });
+      return;
     }
-
-    function renderCard(item) {
-      const statusClass = item.status.toLowerCase().includes("confirm")
-        ? "status-confirmed"
-        : "status-pending";
-
-      return `
-        <article class="card">
-          <div>
-            <div class="card-top">
-              <span class="time-chip">${item.time}</span>
-              <span class="status-chip ${statusClass}">${item.status}</span>
-            </div>
-            <h3>${item.title}</h3>
-            <div class="card-address">${item.address}</div>
-
-            <div class="info-rows">
-              <div class="info-row">
-                <span class="info-label">Confirmation</span>
-                <span class="info-val">${item.confirmation}</span>
-              </div>
-              <div class="info-row">
-                <span class="info-label">Party</span>
-                <span class="info-val">${item.party}</span>
-              </div>
-              <div class="info-row">
-                <span class="info-label">Drive / Distance</span>
-                <span class="info-val">${item.driveFromBase}</span>
-              </div>
-            </div>
-
-            <div class="policy-box" style="margin-top:10px;">
-              <strong>Cancellation / Cutoff:</strong> ${item.cancellation}
-            </div>
-            <div style="margin-top:8px; font-size:0.88rem; color:var(--muted);">
-              ${item.notes}
-            </div>
-          </div>
-
-          <div class="card-actions">
-            <button type="button" class="btn btn-amber-outline btn-sm" onclick="sendToTesla(TRIP_DATA.find(x => x.id === '${item.id}'))">Send to Tesla</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="copyAddress('${item.address.replace(/'/g, "\\'")}')">Copy Address</button>
-            <a class="btn btn-secondary btn-sm" href="${item.bookingUrl}" target="_blank" rel="noopener noreferrer">${item.bookingLabel}</a>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="openDetail('${item.id}')">Tasting &amp; Notes Tab</button>
-          </div>
-        </article>
-      `;
-    }
-
-    function openDetail(id) {
-      activeTab = id;
-      render();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function renderOverview() {
-      const q = searchQuery.trim().toLowerCase();
-      const filtered = TRIP_DATA.filter(item => {
-        const dayMatch = activeDay === "ALL" || item.day === activeDay;
-        const text = `${item.title} ${item.address} ${item.confirmation} ${item.time} ${item.notes} ${item.cancellation}`.toLowerCase();
-        const searchMatch = !q || text.includes(q);
-        return dayMatch && searchMatch;
+    if ((t = e.target.closest("[data-taster]"))) {
+      var card = t.closest(".pour");
+      var pr = getPour(card.getAttribute("data-pid"));
+      if (!pr) return;
+      pr.taster = t.getAttribute("data-taster");
+      Array.prototype.forEach.call(card.querySelectorAll("[data-taster]"), function (b) {
+        var on = b === t; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
       });
-
-      const days = ["Thu Dec 17", "Fri Dec 18", "Sat Dec 19"].filter(d => activeDay === "ALL" || activeDay === d);
-      const container = document.getElementById("content-area");
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="detail-panel"><p style="margin:0; color:var(--muted);">No reservations match your current day or search filter.</p></div>`;
-        return;
-      }
-
-      let html = "";
-      days.forEach(day => {
-        const itemsForDay = filtered.filter(i => i.day === day);
-        if (!itemsForDay.length) return;
-        const dayLabel = day === "Thu Dec 17"
-          ? "Thursday, Dec 17, 2026 — Arrival, Louisville Tastings & Check-In"
-          : day === "Fri Dec 18"
-            ? "Friday, Dec 18, 2026 — Bardstown & Whiskey Row"
-            : "Saturday, Dec 19, 2026 — VIP Tour & Departure";
-
-        html += `
-          <section class="day-section">
-            <div class="day-heading">
-              <h2>${dayLabel}</h2>
-              <span class="day-sub">${itemsForDay.length} stop${itemsForDay.length > 1 ? "s" : ""}</span>
-            </div>
-            <div class="card-grid">
-              ${itemsForDay.map(renderCard).join("")}
-            </div>
-          </section>
-        `;
-      });
-
-      container.innerHTML = html;
+      save(); return;
     }
+    if (e.target.closest("[data-clearphoto]")) { delete state.photos[current]; save(); renderSheet(s); }
+  });
 
-    function renderDetail(id) {
-      const item = TRIP_DATA.find(d => d.id === id);
-      if (!item) return renderOverview();
-      const entry = getItemEntry(item.id);
-      const statusClass = item.status.toLowerCase().includes("confirm") ? "status-confirmed" : "status-pending";
-      const container = document.getElementById("content-area");
-
-      container.innerHTML = `
-        <section class="detail-panel">
-          <div class="detail-header">
-            <div>
-              <span class="time-chip">${item.dateDisplay} • ${item.time}</span>
-              <span class="status-chip ${statusClass}" style="margin-left:8px;">${item.status}</span>
-              <h2>${item.title}</h2>
-              <div class="card-address" style="margin-bottom:0;">${item.address} • ${item.driveFromBase}</div>
-            </div>
-            <div class="card-actions">
-              <button type="button" class="btn btn-amber-outline btn-sm" onclick="sendToTesla(TRIP_DATA.find(x => x.id === '${item.id}'))">Send to Tesla</button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="copyAddress('${item.address.replace(/'/g, "\\'")}')">Copy Address</button>
-              <a class="btn btn-secondary btn-sm" href="${item.bookingUrl}" target="_blank" rel="noopener noreferrer">${item.bookingLabel}</a>
-            </div>
-          </div>
-
-          <div class="detail-grid">
-            <div class="sub-card">
-              <h3>Booking &amp; Policy</h3>
-              <div class="info-rows" style="margin-bottom:12px;">
-                <div class="info-row">
-                  <span class="info-label">Confirmation</span>
-                  <span class="info-val">${item.confirmation}</span>
-                </div>
-                <div class="info-row">
-                  <span class="info-label">Party</span>
-                  <span class="info-val">${item.party}</span>
-                </div>
-              </div>
-              <div class="policy-box" style="margin-bottom:10px;">
-                <strong>Cancellation / Refund Window:</strong> ${item.cancellation}
-              </div>
-              <p style="margin:0; font-size:0.9rem; color:var(--muted);">${item.notes}</p>
-            </div>
-
-            <div class="sub-card">
-              <h3>Notable Bourbons &amp; Pours to Look For</h3>
-              <ul class="bourbon-list">
-                ${item.notableBourbons.map(b => `<li>${b}</li>`).join("")}
-              </ul>
-            </div>
-
-            <div class="sub-card">
-              <h3>Interactive Tasting Sliders (1–10)</h3>
-              <div class="slider-group">
-                <div class="slider-label-row">
-                  <span>Nose</span>
-                  <span id="val-nose">${entry.nose}/10</span>
-                </div>
-                <input type="range" min="1" max="10" value="${entry.nose}" data-field="nose" />
-              </div>
-              <div class="slider-group">
-                <div class="slider-label-row">
-                  <span>Palate</span>
-                  <span id="val-palate">${entry.palate}/10</span>
-                </div>
-                <input type="range" min="1" max="10" value="${entry.palate}" data-field="palate" />
-              </div>
-              <div class="slider-group" style="margin-bottom:0;">
-                <div class="slider-label-row">
-                  <span>Finish</span>
-                  <span id="val-finish">${entry.finish}/10</span>
-                </div>
-                <input type="range" min="1" max="10" value="${entry.finish}" data-field="finish" />
-              </div>
-            </div>
-
-            <div class="sub-card">
-              <h3>Pours Tried &amp; Trip Notes</h3>
-              <label style="display:block; font-size:0.86rem; color:var(--muted); margin-bottom:6px; font-weight:600;">Pours / Bottles Sampled</label>
-              <input type="text" id="pours-input" value="${(entry.poursTried || "").replace(/"/g, "&quot;")}" placeholder="e.g., Single barrel pick, cask strength pour..." style="margin-bottom:12px;" />
-
-              <label style="display:block; font-size:0.86rem; color:var(--muted); margin-bottom:6px; font-weight:600;">Tasting &amp; Logistics Notes</label>
-              <textarea id="notes-input" placeholder="Record tasting notes, proof impressions, or reminders for Andy & John...">${entry.notes || ""}</textarea>
-            </div>
-          </div>
-        </section>
-      `;
-
-      container.querySelectorAll('input[type="range"]').forEach(slider => {
-        slider.addEventListener("input", e => {
-          const field = e.target.dataset.field;
-          const val = Number(e.target.value);
-          entry[field] = val;
-          document.getElementById("val-" + field).textContent = `${val}/10`;
-          saveState(appState);
-        });
-      });
-
-      document.getElementById("pours-input").addEventListener("input", e => {
-        entry.poursTried = e.target.value;
-        saveState(appState);
-      });
-
-      document.getElementById("notes-input").addEventListener("input", e => {
-        entry.notes = e.target.value;
-        saveState(appState);
-      });
+  $("#sheet").addEventListener("input", function (e) {
+    if (!current) return;
+    var el = e.target;
+    var card = el.closest(".pour");
+    if (card) {
+      var p = getPour(card.getAttribute("data-pid"));
+      var f = el.getAttribute("data-f");
+      if (!p || !f) return;
+      if (f === "overall") p.overall = Math.max(0, Math.min(100, Math.round(Number(el.value) || 0)));
+      else if (f === "nose" || f === "palate" || f === "finish") { p[f] = Number(el.value); var o = el.parentNode.querySelector("output"); if (o) o.textContent = el.value; }
+      else p[f] = el.value;
+      save(); return;
     }
-
-    function render() {
-      renderNav();
-      const filterBar = document.getElementById("filter-bar");
-      if (activeTab === "overview") {
-        filterBar.style.display = "flex";
-        renderOverview();
-      } else {
-        filterBar.style.display = "none";
-        renderDetail(activeTab);
-      }
+    if (el.id === "f-notes") { state.notes[current] = el.value; save(); markSaved(); }
+    else if (el.id === "f-conf") { state.conf[current] = el.value; save(); }
+    else if (el.id === "f-addr") { state.addr[current] = el.value; save(); }
+  });
+  $("#sheet").addEventListener("change", function (e) {
+    if (!current) return;
+    var s = byId(current);
+    if (e.target.id === "f-addr") {
+      var nb = $("#nav-block");
+      if (nb) nb.outerHTML = navBlockHtml(s);
+      toast("Directions now use this address");
+    } else if (e.target.id === "f-photo") {
+      var u = e.target.value.trim();
+      if (u && !safeUrl(u)) { toast("Photo link must start with https://"); return; }
+      if (u) state.photos[current] = u; else delete state.photos[current];
+      save(); renderSheet(s); toast(u ? "Photo saved" : "Photo removed");
+    } else if (e.target.getAttribute && e.target.getAttribute("data-f") === "overall") {
+      e.target.value = getPour(e.target.closest(".pour").getAttribute("data-pid")).overall;
     }
+  });
 
-    // Unlock / Lock handlers
-    document.getElementById("unlock-form").addEventListener("submit", e => {
-      e.preventDefault();
-      const val = document.getElementById("passcode-input").value.trim().toUpperCase();
-      if (val === PASSCODE) {
-        document.getElementById("lock-screen").style.display = "none";
-        document.getElementById("app").style.display = "block";
-        document.getElementById("lock-error").textContent = "";
-        render();
-      } else {
-        document.getElementById("lock-error").textContent = "Invalid passcode. Try again.";
-      }
+  /* =========================================================
+     AGENDA REFRESH & APPROVAL
+     ========================================================= */
+  var remoteBundles = [];
+  var reviewing = null;
+
+  function pendingBundles(list) {
+    var seen = {};
+    var approvedIds = (state.approved || []).map(function (b) { return b.id; });
+    return list.filter(function (b) {
+      if (!b || !b.id || seen[b.id]) return false;
+      seen[b.id] = 1;
+      return approvedIds.indexOf(b.id) < 0 && (b.changes || []).length > 0;
     });
-
-    document.getElementById("lock-btn").addEventListener("click", () => {
-      document.getElementById("passcode-input").value = "";
-      document.getElementById("app").style.display = "none";
-      document.getElementById("lock-screen").style.display = "flex";
+  }
+  function fetchRemote() {
+    return fetch("updates.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j) return;
+        var list = Array.isArray(j) ? j : (j.bundles || [j]);
+        remoteBundles = list.filter(function (b) { return b && b.id && Array.isArray(b.changes); });
+      })
+      .catch(function () {});
+  }
+  function refreshAgenda() {
+    var btn = $("#refresh-btn");
+    btn.classList.add("spin"); btn.disabled = true;
+    var started = Date.now();
+    fetchRemote().then(function () {
+      setTimeout(function () {
+        btn.classList.remove("spin"); btn.disabled = false;
+        var pending = pendingBundles(EMBEDDED_UPDATES.concat(remoteBundles));
+        if (!pending.length) { toast("Agenda is up to date"); if (state.view === "itinerary") renderItinerary(); return; }
+        openReview(pending[0]);
+      }, Math.max(0, 700 - (Date.now() - started)));
     });
+  }
+  $("#refresh-btn").addEventListener("click", function () { refreshAgenda(); });
 
-    // Day pills & search
-    document.querySelectorAll("#day-pills .pill").forEach(pill => {
-      pill.addEventListener("click", () => {
-        document.querySelectorAll("#day-pills .pill").forEach(p => p.classList.remove("active"));
-        pill.classList.add("active");
-        activeDay = pill.dataset.day;
-        renderOverview();
-      });
-    });
+  function fmtVal(k, v) {
+    if (v === null || v === undefined || v === "") return "—";
+    if (k === "day") return DAY_NAMES[v] ? DAY_NAMES[v].split(" · ")[0] : v;
+    if (k === "mode") return v === "walk" ? "Walk" : v === "drive" ? "Drive" : "From base";
+    if (k === "tip") return v && v.text ? v.text : "—";
+    return String(v);
+  }
+  function changeHtml(c, current) {
+    var badge, title, body = "";
+    var s = null;
+    for (var i = 0; i < current.length; i++) if (current[i].id === c.id) s = current[i];
+    if (c.op === "add") {
+      badge = "add"; title = c.stop.title;
+      body = '<dl class="diff"><dt>When</dt><dd><ins>' + esc(fmtVal("day", c.stop.day) + " · " + c.stop.time) + "</ins></dd><dt>Where</dt><dd><ins>" + esc(c.stop.address) + "</ins></dd></dl>";
+    } else if (c.op === "remove") {
+      badge = "remove"; title = s ? s.title : c.id;
+      body = s ? '<dl class="diff"><dt>Was</dt><dd><s>' + esc(fmtVal("day", s.day) + " · " + s.time) + "</s></dd></dl>" : "";
+    } else {
+      badge = "update"; title = (c.set && c.set.title) || (s ? s.title : c.id);
+      var rows = Object.keys(c.set || {}).filter(function (k) { return !HIDDEN_FIELDS[k]; }).map(function (k) {
+        var oldV = s ? (k === "conf" ? confOf(s) : s[k]) : undefined, newV = c.set[k];
+        if (JSON.stringify(oldV === undefined ? null : oldV) === JSON.stringify(newV === undefined ? null : newV)) return "";
+        if (k === "tip" && !newV) return "";
+        var long = k === "policy" || k === "tip" || k === "travel" || k === "subtitle" || k === "address" || k === "confHint";
+        return "<dt>" + esc(FIELD_LABELS[k] || k) + "</dt><dd>" + (long ? "<ins>" + esc(fmtVal(k, newV)) + "</ins>" :
+          "<s>" + esc(fmtVal(k, oldV)) + "</s> → <ins>" + esc(fmtVal(k, newV)) + "</ins>") + "</dd>";
+      }).join("");
+      body = rows ? '<dl class="diff">' + rows + "</dl>" : "";
+    }
+    var label = { add: "New", update: "Changed", remove: "Removed" }[badge];
+    return '<div class="chg"><div class="chg-top"><span class="badge ' + badge + '">' + label + '</span><span class="chg-title">' + esc(title) + "</span></div>" + body +
+      (c.why ? '<div class="why">' + esc(c.why) + "</div>" : "") + (c.src ? '<div class="src">Source: ' + esc(c.src) + "</div>" : "") + "</div>";
+  }
+  function openReview(b) {
+    reviewing = b;
+    var cur = stops(), n = b.changes.length;
+    $("#upd-panel").innerHTML =
+      '<div class="upd-head"><div class="eyebrow">Agenda update · ' + n + " change" + (n === 1 ? "" : "s") + '</div><h2 id="upd-title">New trip details found</h2>' +
+      "<p>" + esc(b.source) + (b.summary ? ". " + esc(b.summary) : "") + "</p>" +
+      '<button class="close" data-upd-close aria-label="Close">' + ICONS.close + "</button></div>" +
+      '<div class="upd-list">' + b.changes.map(function (c) { return changeHtml(c, cur); }).join("") + "</div>" +
+      '<form class="approve" id="approve-form" autocomplete="off">' +
+        '<label for="approve-code">Enter your approval code to apply these changes</label>' +
+        '<div class="approve-row"><input id="approve-code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off"><button class="btn primary" type="submit">Approve</button></div>' +
+        '<div class="err" id="approve-err" role="alert"></div>' +
+        '<button class="btn ghost wide" type="button" data-upd-later>Not now</button>' +
+      "</form>";
+    var u = $("#updates");
+    u.hidden = false;
+    document.body.classList.add("noscroll");
+    $("#upd-panel").scrollTop = 0;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { u.classList.add("open"); }); });
+    setTimeout(function () { $("#upd-panel").focus({ preventScroll: true }); }, 60);
+  }
+  function closeReview(dismiss) {
+    if (!reviewing) return;
+    if (dismiss && state.dismissed.indexOf(reviewing.id) < 0) { state.dismissed.push(reviewing.id); save(); }
+    reviewing = null;
+    var u = $("#updates");
+    u.classList.remove("open");
+    if (!current) document.body.classList.remove("noscroll");
+    setTimeout(function () { if (!reviewing) u.hidden = true; }, 260);
+    if (!$("#app").hidden) render();
+  }
+  $("#updates").addEventListener("click", function (e) {
+    if (e.target.closest("[data-upd-close]") || e.target.closest("[data-upd-later]")) closeReview(true);
+  });
+  $("#updates").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var inp = $("#approve-code");
+    if (inp.value.trim() === APPROVE_CODE) {
+      var b = reviewing;
+      state.approved.push(clone(b));
+      state.dismissed = state.dismissed.filter(function (x) { return x !== b.id; });
+      invalidate(); save(true);
+      closeReview(false);
+      toast("Agenda updated · " + b.changes.length + " changes applied");
+      var next = pendingBundles(EMBEDDED_UPDATES.concat(remoteBundles));
+      if (next.length) setTimeout(function () { openReview(next[0]); }, 600);
+    } else {
+      $("#approve-err").textContent = "That code didn't match. Nothing was changed.";
+      var row = $(".approve-row"); row.classList.remove("shake"); void row.offsetWidth; row.classList.add("shake");
+      inp.value = ""; inp.focus();
+    }
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && reviewing) closeReview(true); });
 
-    document.getElementById("search-input").addEventListener("input", e => {
-      searchQuery = e.target.value;
-      renderOverview();
-    });
-
-    // Font size toggle
-    document.querySelectorAll(".font-toggle button").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".font-toggle button").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.documentElement.style.setProperty("--font-base", btn.dataset.font);
-        showToast("Font size updated to " + btn.textContent);
-      });
-    });
-  </script>
+  /* =========================================================
+     BOOT
+     ========================================================= */
+  var unlocked = false;
+  try { unlocked = sessionStorage.getItem(UNLOCK_KEY) === "1"; } catch (e) {}
+  if (unlocked) unlock(); else setTimeout(function () { mmEl.focus(); }, 100);
+})();
+</script>
 </body>
 </html>
